@@ -236,6 +236,96 @@ SmallCells.lean SHA256 0982623f10e142899efc3814e8e20c632fc9d5de025a5a0c63478706b
 'Paren.Protected.CellBound.Small.linear' depends on axioms: [propext]
 'Paren.Protected.CellBound.small_cells' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Paren.Protected.CellBound.triangles_and_quadrilaterals' depends on axioms: [propext, Classical.choice, Quot.sound]
+Packet.lean SHA256 c666aef15d509de6290fd845c515ba64305f95a232e2bf90844b2cd6db42f7f0
+
+Spines.lean SHA256 16e79e6d7fc7840317f3780fda87891741ce90ce77dc7826dc4f553613110dce
+'Paren.Weighted.popFirst' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paren.Weighted.unique' depends on axioms: [propext]
+Machinery.lean SHA256 fbc9c38b34397e8cd784795afd2ddec9b1355a3ae67e025519353361c30a0e3a
+'Paren.Weighted.flat_append' depends on axioms: [propext]
+'Paren.Weighted.unpack_word' depends on axioms: [propext]
+'Paren.Weighted.unpack_cost' depends on axioms: [propext, Quot.sound]
+'Paren.Weighted.unpack_step' does not depend on any axioms
+'Paren.Weighted.lift' depends on axioms: [propext, Quot.sound]
+'Paren.Weighted.split_last' depends on axioms: [propext]
+'Paren.Weighted.stitch' depends on axioms: [propext]
+'Paren.Weighted.glue' depends on axioms: [propext, Quot.sound]
+'Paren.Weighted.close' depends on axioms: [propext, Classical.choice, Quot.sound]
+Accounting.lean SHA256 2ebd0e5b33c299a59fb6a905955287958b2bddc5a81bd3f635e49926c74d1475
+'Paren.Weighted.peak_le_mass' depends on axioms: [propext, Quot.sound]
+'Paren.Weighted.peak_step' depends on axioms: [propext, Quot.sound]
+'Paren.Weighted.pair_mass' depends on axioms: [propext, Quot.sound]
+'Paren.Weighted.drop' depends on axioms: [propext, Quot.sound]
+Pass.lean SHA256 9054278765d6d3d6325b9ecc1b814134f856791361a250d6e403325a4e2377ab
+'Paren.Weighted.singleton' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paren.Weighted.unit_chunk' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paren.Weighted.closed_clean' depends on axioms: [propext]
+'Paren.Weighted.pass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paren.Weighted.shorten' depends on axioms: [propext, Classical.choice, Quot.sound]
+Bridge.lean SHA256 5aa8185c600d02fe107d751728a4e338dadef853e328ce55639ffb78c1e82a17
+'Paren.Weighted.bridge' depends on axioms: [propext, Classical.choice, Quot.sound]
+Telescope.lean SHA256 19f2d7e65c4010bb584c9506370d918b813a7bd73609590525c23ae9c2b3973c
+'Paren.Protected.CellBound.units_symm' depends on axioms: [propext]
+'Paren.Protected.CellBound.units_bound' depends on axioms: [propext, Quot.sound]
+'Paren.Protected.CellBound.total_scale' depends on axioms: [propext]
+'Paren.Protected.CellBound.weight_max_append' depends on axioms: [propext]
+'Paren.Protected.CellBound.weight_max_le' depends on axioms: [propext, Quot.sound]
+'Paren.Protected.CellBound.cell_potential' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paren.Protected.CellBound.charge_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paren.Protected.CellBound.merge_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paren.Protected.CellBound.Hierarchy.relative' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paren.Protected.CellBound.Hierarchy.telescope' depends on axioms: [propext, Classical.choice, Quot.sound]
+General.lean SHA256 0fc9ccc60f90ed7c790ef194ac70914fcef2d621fc33b7caa45f82c225664ece
+'Paren.Protected.CellBound.weighted_nine' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paren.Protected.CellBound.protected_linear' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paren.Protected.CellBound.protected_min' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paren.Protected.CellBound.protected_uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+Fixed.lean SHA256 76605d8bb0c0a7cf03532eddfe64a159f27f3808091d6f3fdbb0d9ea637e4664
+'Paren.Polygon.edge_range' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paren.Polygon.edge_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paren.Polygon.FixedWalk.forget' does not depend on any axioms
+'Paren.Polygon.FixedWalk.pad' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paren.Polygon.FixedWalk.join' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paren.Polygon.marked_of_keeps' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paren.Polygon.encode_marked' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paren.Polygon.encode_fixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+RealizeCells.lean SHA256 d1e6c28e6fe047a0d48b24898f9d800c1d67ed27ce90e8fd0b0db2266da40256
+'Paren.Protected.CellBound.Realize.Obeys.split' depends on axioms: [propext, Quot.sound]
+'Paren.Protected.CellBound.Realize.Obeys.separate' depends on axioms: [propext, Quot.sound]
+'Paren.Protected.CellBound.Realize.Block.eq' depends on axioms: [propext]
+'Paren.Protected.CellBound.Realize.Chain.head' does not depend on any axioms
+'Paren.Protected.CellBound.Realize.Chain.append' does not depend on any axioms
+'Paren.Protected.CellBound.Realize.Chain.split' does not depend on any axioms
+'Paren.Protected.CellBound.Realize.Chain.le' does not depend on any axioms
+'Paren.Protected.CellBound.Realize.Chain.bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paren.Protected.CellBound.Realize.Chain.distinct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paren.Protected.CellBound.Realize.Refines.first' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paren.Protected.CellBound.Realize.Refines.rest' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paren.Protected.CellBound.Realize.Chain.unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paren.Protected.CellBound.Realize.Covers.refines' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paren.Protected.CellBound.Realize.extract' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paren.Protected.CellBound.Realize.Chain.single' does not depend on any axioms
+'Paren.Protected.CellBound.Realize.Chain.wide' depends on axioms: [propext, Quot.sound]
+'Paren.Protected.CellBound.Realize.marked_inside' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paren.Protected.CellBound.Realize.whole' depends on axioms: [propext]
+'Paren.Protected.CellBound.Realize.realize_cell' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paren.Protected.CellBound.Realize.hierarchy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paren.Protected.CellBound.Realize.realize' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paren.Protected.CellBound.Realize.valid_has' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paren.Protected.CellBound.Realize.realize_marked' depends on axioms: [propext, Classical.choice, Quot.sound]
+ProtectedPolygon.lean SHA256 aee831ea626066881b5762c031afbb169ee2fee200edc370b84f7b08b40b4e14
+'Paren.Polygon.induce_cells' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paren.Polygon.protected_path' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paren.Polygon.all_shared' depends on axioms: [propext, Classical.choice, Quot.sound]
+SharpProtected.lean SHA256 1954b222a04c74fe8a1c4f23b1a8b64268296e73db590ed490e0ea16663fb42d
+'Paren.Polygon.lock_valid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paren.Polygon.wrap_mark' depends on axioms: [propext, Quot.sound]
+'Paren.Polygon.wrap' depends on axioms: [propext, Quot.sound]
+'Paren.Polygon.protected_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+ExitCaps.lean SHA256 903dd60775abb5a80fa4bc2606e0b210b1b0509d77bbde37cfbd88e2077de6a0
+'Paren.Weighted.total_bounded' depends on axioms: [propext, Quot.sound]
+'Paren.Weighted.fuel_bounded' depends on axioms: [propext, Quot.sound]
+'Paren.Weighted.exit_caps' depends on axioms: [propext, Classical.choice, Quot.sound]
 Traces.lean SHA256 e51c9f42e5446414d2df8554f54746dea5e46a215c49d33df2d12907233f9abc
 ("D", true)
 ("T", true)
@@ -245,4 +335,4 @@ Traces.lean SHA256 e51c9f42e5446414d2df8554f54746dea5e46a215c49d33df2d12907233f9
 ("sparse", true)
 ("forced", true)
 ("tiny", true)
-PASS: 221 declarations inspected and 8 traces accepted.
+PASS: 297 declarations inspected and 8 traces accepted.

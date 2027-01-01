@@ -3,7 +3,36 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import os,sys,shutil,subprocess,hashlib,re
 root=Path(__file__).resolve().parent
-proofs=[('LinearHeight','Std'),('Stability','LinearHeight'),('Examples','Stability'),('Refinements','Examples'),('FlipLength','Refinements'),('Forced','FlipLength'),('PeakTable','Forced'),('Protected','PeakTable'),('Joint','Forced'),('Common','Protected'),('Unbounded','Common'),('CellBound','Protected'),('SmallCells','CellBound')]
+# The order is topological. Each value is the exact list of imports.
+proofs = {
+    'LinearHeight': 'Std',
+    'Stability': 'LinearHeight',
+    'Examples': 'Stability',
+    'Refinements': 'Examples',
+    'FlipLength': 'Refinements',
+    'Forced': 'FlipLength',
+    'PeakTable': 'Forced',
+    'Protected': 'PeakTable',
+    'Joint': 'Forced',
+    'Common': 'Protected',
+    'Unbounded': 'Common',
+    'CellBound': 'Protected',
+    'SmallCells': 'CellBound',
+    'Packet': 'CellBound',
+    'Spines': 'Packet',
+    'Machinery': 'Spines',
+    'Accounting': 'Packet',
+    'Pass': 'Machinery',
+    'Bridge': 'Accounting Pass',
+    'Telescope': 'CellBound',
+    'General': 'Bridge Telescope',
+    'Fixed': 'General',
+    'RealizeCells': 'CellBound',
+    'ProtectedPolygon': 'Fixed RealizeCells',
+    'SharpProtected': 'ProtectedPolygon',
+    'ExitCaps': 'Bridge',
+}
+
 def main():
     rows=[]
     env=dict(os.environ)
@@ -21,17 +50,21 @@ def main():
         if 'version 4.19.0,' not in v:raise SystemExit('Use Lean 4.19.0')
         rows.append(v)
         count=0
-        for name,imp in proofs:
+        expected = {n + '.lean' for n in proofs} | {'Traces.lean'}
+        if {p.name for p in root.glob('*.lean')} != expected:
+            raise SystemExit('Check proof module list')
+        for name,imp in proofs.items():
             f=name+'.lean'
             print('Compiling',f,flush=True)
             raw=(root/f).read_bytes()
             (wd/f).write_bytes(raw)
             text=raw.decode('utf8')
-            if re.findall(r'^import (.+)$',text,re.M)!=[imp]:raise SystemExit('Check imports in '+f)
+            if re.findall(r'^import (.+)$',text,re.M)!=imp.split():raise SystemExit('Check imports in '+f)
             if re.search(r'\b(?:sorry|admit|axiom|native_decide|implemented_by|unsafe|extern|partial)\b',text):
                 raise SystemExit('Unexpected keyword in '+f)
             deps=re.findall(r'^#print axioms (\S+)$',text,re.M)
-            if not deps or len(deps)!=len(set(deps)):raise SystemExit('Check audit targets in '+f)
+            # Packet defines the weighted alphabet. Its operations are checked in the importing modules.
+            if (not deps and name!='Packet') or len(deps)!=len(set(deps)):raise SystemExit('Check audit targets in '+f)
             out=lean('-j3','-DwarningAsError=true','-o',name+'.olean',f)
             if not (wd/(name+'.olean')).is_file():raise SystemExit('Missing module')
             for k in deps:

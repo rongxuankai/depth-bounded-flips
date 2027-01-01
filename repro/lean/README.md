@@ -12,6 +12,9 @@ A walk budget counts at most the stated number of moves. Both endpoints must sat
 | 3.2 | per_leaf, oneExtra |
 | 3.3 | Protected.plug_step, Protected.compact, Protected.compose, Protected.face_safe, Protected.protect |
 | 3.3 | Protected.CellBound.by_cells, Protected.CellBound.by_free_diagonals, Protected.CellBound.Small.linear, Protected.CellBound.small_cells, Protected.CellBound.triangles_and_quadrilaterals |
+| 3.3 | Weighted.popFirst, Weighted.unique, Weighted.pass, Weighted.shorten, Weighted.lift, Weighted.drop, Weighted.bridge, Weighted.exit_caps |
+| 3.3 | Protected.CellBound.Hierarchy.telescope, Protected.CellBound.protected_min, Protected.CellBound.protected_uniform |
+| 3.3 | Protected.CellBound.Realize.realize_marked, Polygon.edge_iff, Polygon.induce_cells, Polygon.protected_path, Polygon.all_shared, Polygon.protected_lower |
 | 4.1–4.4 | classify, Algo.linked_iff, Algo.peak_correct |
 | 4.5 | PeakTable.cross_free, PeakTable.enter_other, PeakTable.rival_exact, PeakTable.unique_excess, PeakTable.all_peaks, PeakTable.baseline_minimizer |
 | 4.6 | connectivity, Polygon.polygon_threshold, Poly.recurrence |
@@ -20,16 +23,24 @@ A walk budget counts at most the stated number of moves. Both endpoints must sat
 | 6.2–6.4 | Tight.Query.exact_reduction, Tight.Query.search_bound, Polygon.flip_reduction, Tight.Frame.case1021, Tight.Padding.reduction, Tight.Replay.test_iff |
 | 7.2 | Joint.six, Joint.eight, Joint.closed_cage, Joint.stays, Joint.impossible |
 
-## Interpreting the added certificates
+## Reading the certificates
 
 Forced.lean works directly with four interval tests on leaves. The theorem rules out paths on which at every state at least one of the four marked intervals of a specified block survives. It quantifies over every block separately. For several blocks, the times of absence may differ. A table of 78 states provides a local certificate. Lean checks the relevant comparisons, each legal successor and its cost label. This avoids treating the code that produced the table as an oracle. The short route retaining every common diagonal is shown explicitly in the article and also replayed by the independent diagonal checker. The Lean theorem certifies its length and optimality. The paper's separate proof of the compulsory exchange uses only root splits.
 
 Common.lean identifies the exact intersection of the two endpoint interval sets. Unbounded.lean proves that retaining all k suffixes is impossible at cap k + 3 and constructs a path after releasing any one suffix. The innermost release has budget eight and other releases have budget six. The choice of path can depend on the prescribed subset. The general statement makes no shortest-path claim.
 
-For Theorem 4, CellBound.lean uses a hierarchy of cells. Each non-base side has its own label. The parameters c, d and q count cells, free diagonals and the sum of the squares of the free-diagonal counts in the cells. Theorem by_cells gives a path of budget q at one level above the larger endpoint height. In a polygon with n + 1 vertices and a dissection C, the hierarchy has c = |C| + 1 and d = n − 2 − |C|. SmallCells.lean gives q ≤ w d when each cell has at most w free diagonals. Protected.lean also constructs a fixed minimum-height completion.
+### Preserving a dissection
+
+Start with Polygon.protected_path in ProtectedPolygon.lean. Its inputs are two legal interval triangulations on vertices 0 through n and any predicate C on ordered pairs of vertices such that each endpoint contains all specified edges. The relation FixedWalk in Fixed.lean requires legality, the depth cap and the specified edges at every state. Its budget is an upper bound. Polygon.all_shared retains all shared edges at once. SharpProtected.lean exhibits a (k + 4)-gon with one prescribed diagonal. A k-flip path works at the endpoint depth. Even an unrestricted path requires at least k flips.
+
+RealizeCells.lean derives a hierarchy from a triangulation containing the prescribed intervals. Each non-base side receives its own label. In CellBound.lean the parameters c, d and q count cells, free diagonals and the sum of squared local free-diagonal counts. SmallCells.lean bounds q by w d for cells with at most w free diagonals. In the polygon interpretation with C consisting of internal diagonals, c = |C| + 1 and d = n − 2 − |C|.
+
+Packet.lean defines the weighted alphabet. Spines.lean, Machinery.lean and Pass.lean prove that the two endpoint trees can be paired using the same ordered symbols. Accounting.lean and Bridge.lean prove the weighted path bound. ExitCaps.lean converts it to a guarantee for individual exit limits. Telescope.lean subtracts a largest attachment height at each cell and bounds the sum over all cells. General.lean proves the smaller of q and 9(2(n − 1) − b) in the hierarchy, where b is the larger endpoint depth. The two linear budgets transfer directly to interval triangulations by Polygon.protected_path.
+
+### Entry choices and the nonagon
 
 PeakTable.lean proves the entry comparison for families of interval trees related by re-rooting. It proves that every static minimizer is optimal and at most one entry needs correction.
 
 Joint.lean verifies the nonagon in Section 7.2. With A=[0,2], B=[0,3] and C=[5,7], the six-step witness fixes A,C and the eight-step witness fixes A,B. At cap four a four-state set containing the source excludes the target and is closed under all allowed flips preserving B,C. This proves impossibility for every budget. The full component sizes and shortest lengths are separately computed by the diagonal enumeration.
 
-The geometry connecting a polygon's dissection to its hierarchy of cells, geometric reindexing at each side, the Euclidean segment interpretation, the executable Python and HTML implementations, running time, external complexity results and claims of novelty remain outside the Lean kernel check.
+Counting geometric cells by the cardinality of a diagonal set, geometric reindexing at each side, the Euclidean segment interpretation, the Python and HTML implementations, running times, external complexity results and claims of novelty remain outside the Lean kernel check.
