@@ -3,7 +3,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import os,sys,shutil,subprocess,hashlib,re
 root=Path(__file__).resolve().parent
-proofs=[('LinearHeight','Std'),('Stability','LinearHeight'),('Examples','Stability'),('Refinements','Examples'),('FlipLength','Refinements'),('Forced','FlipLength'),('PeakTable','Forced'),('Protected','PeakTable'),('Joint','Forced')]
+proofs=[('LinearHeight','Std'),('Stability','LinearHeight'),('Examples','Stability'),('Refinements','Examples'),('FlipLength','Refinements'),('Forced','FlipLength'),('PeakTable','Forced'),('Protected','PeakTable'),('Joint','Forced'),('Common','Protected'),('Unbounded','Common'),('CellBound','Protected'),('SmallCells','CellBound')]
 def main():
     rows=[]
     env=dict(os.environ)

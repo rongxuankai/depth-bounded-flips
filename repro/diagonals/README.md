@@ -57,6 +57,24 @@ A second decagon test checks the single-diagonal obstruction at (0,7) for endpoi
 
 ## Separate versus simultaneous preservation
 
-Run `python3 check_joint.py` in this directory. It tests all eight subsets of the three shared diagonals in the nonagon of Section 3.1 at caps four and five. At cap four each diagonal can be kept alone. Fixing [0,3] and [5,7] together separates the two endpoints into components of four and eight states. The two allowed paths and impossibility of fixing that pair are also checked in Joint.lean.
+Run the following from this directory with assertions enabled.
 
-The two digit labels in Section 3.1 describe the diagonal removed by a flip. For example, 03 denotes [0,3]. The script replays both lists using only legal neighbors in the diagonal graph. Each deletion has a unique replacement and the depth cap is tested at each step.
+```sh
+python3 check_family.py
+python3 check_joint.py
+python3 check_counts.py
+```
+
+- For Section 3.1, `check_family.py` checks k = 1 through 12. It uses ordered trees to verify the k common diagonals and disconnection at cap k + 3 when all are fixed. Releasing the innermost diagonal permits eight flips. Releasing any other one permits six. It replays all 78 paths and checks their lengths by breadth-first search. Every proper subset is contained in one of these single-release sets. The proofs for arbitrary k are in [Common.lean](../lean/Common.lean) and [Unbounded.lean](../lean/Unbounded.lean).
+- For the Section 7.2 nonagon, `check_joint.py` tests all eight subsets at caps four and five. It replays the two lists of removed diagonals, where 03 denotes [0,3]. At cap four, each diagonal can be kept alone. Fixing [0,3] and [5,7] together separates the endpoints into components with four and eight states. [Joint.lean](../lean/Joint.lean) checks both paths and the obstruction.
+- `check_counts.py` cross-checks all 29 rows of joint.csv against forced.csv. The column all_together counts pairs admitting a path retaining their full set of common diagonals. Each minJ entry counts pairs for which the smallest set that cannot be kept has J diagonals. Thus min1 equals forced_pairs. Of 28,489,848 observations across caps, 3,487 fail a single-diagonal test and another 4,060 pass every single-diagonal test but fail jointly.
+
+To regenerate joint.csv independently, use a C++17 compiler such as GCC.
+
+```sh
+g++ -O3 -std=c++17 joint_scan.cpp -o joint_scan
+./joint_scan > repeat.csv
+cmp repeat.csv joint.csv
+```
+
+The program recursively splits the polygon at its base triangle. It indexes every subset of each admissible triangulation's diagonals, computes components for each induced graph and records the smallest set separating each pair connected in the full capped graph. The 11-vertex limit keeps each diagonal set within a 64-bit mask and bounds the pair table.

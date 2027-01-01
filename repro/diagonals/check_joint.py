@@ -31,7 +31,7 @@ def main():
             assert len(graph) == 69
             replay([3,47,48,4,24,25], {(0,2),(5,7)}, states, graph, u, v)
             replay([57,47,4,48,46,36,38,68], {(0,2),(0,3)}, states, graph, u, v)
-            print("PASS: both nonagon paths, using the removed diagonals in Section 3.1.")
+            print("PASS: both nonagon paths, using the removed diagonals in Section 7.2.")
         for k in range(4):
             for subset in combinations(common, k):
                 graph = induced(edges, {i for i in ok if set(subset).issubset(states[i])})

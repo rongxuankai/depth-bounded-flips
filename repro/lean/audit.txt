@@ -189,6 +189,53 @@ Joint.lean SHA256 1fefedd7428479ad2d4e61c3a80ac884b67d0a849c10dca8a088125cb967de
 'Paren.Joint.closed_cage' depends on axioms: [propext]
 'Paren.Joint.stays' depends on axioms: [propext, Quot.sound]
 'Paren.Joint.impossible' depends on axioms: [propext, Quot.sound]
+Common.lean SHA256 54ee1a3f592c4fb5faf46beaff436574a399040f25d7108ea0f57d2f73b143a9
+'Paren.Obstruction.common_core' depends on axioms: [propext, Quot.sound]
+'Paren.Obstruction.core_width' depends on axioms: [propext, Quot.sound]
+'Paren.Obstruction.common_full' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paren.Obstruction.common_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+Unbounded.lean SHA256 718b2800ebd093f83f211e4cf382fdcb68385dd9c1d99bd876043824d286408d
+'Paren.Obstruction.height' depends on axioms: [propext, Quot.sound]
+'Paren.Obstruction.fullspan' depends on axioms: [propext]
+'Paren.Obstruction.prepend' depends on axioms: [propext, Quot.sound]
+'Paren.Obstruction.extend' depends on axioms: [propext, Quot.sound]
+'Paren.Obstruction.strip' depends on axioms: [propext, Quot.sound]
+'Paren.Obstruction.in_right' does not depend on any axioms
+'Paren.Obstruction.project' depends on axioms: [propext, Quot.sound]
+'Paren.Obstruction.blocked' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paren.Obstruction.convert' depends on axioms: [propext, Quot.sound]
+'Paren.Obstruction.free_core' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paren.Obstruction.seven' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paren.Obstruction.doubled' depends on axioms: [propext, Quot.sound]
+'Paren.Obstruction.ok' depends on axioms: [propext, Quot.sound]
+'Paren.Obstruction.outside' depends on axioms: [propext, Quot.sound]
+'Paren.Obstruction.release_outer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paren.Obstruction.release' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paren.Obstruction.criterion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paren.Obstruction.endpoints' depends on axioms: [propext, Quot.sound]
+CellBound.lean SHA256 defd22d3aa1f5bbd95cbabe381d2a4b2e6bb89dde87948aef5fcc7ce968ad6f7
+'Paren.Protected.CellBound.total_append' depends on axioms: [propext, Quot.sound]
+'Paren.Protected.CellBound.total_add' depends on axioms: [propext, Quot.sound]
+'Paren.Protected.CellBound.total_sq' depends on axioms: [propext, Quot.sound]
+'Paren.Protected.CellBound.plug_eq' depends on axioms: [propext]
+'Paren.Protected.CellBound.represent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paren.Protected.CellBound.change' depends on axioms: [propext, Quot.sound]
+'Paren.Protected.CellBound.merge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paren.Protected.CellBound.cell_safe' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paren.Protected.CellBound.Hierarchy.face' does not depend on any axioms
+'Paren.Protected.CellBound.Hierarchy.nonempty' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paren.Protected.CellBound.Hierarchy.safe' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paren.Protected.CellBound.Hierarchy.bound' depends on axioms: [propext, Quot.sound]
+'Paren.Protected.CellBound.count' depends on axioms: [propext, Quot.sound]
+'Paren.Protected.CellBound.Hierarchy.size' depends on axioms: [propext, Quot.sound]
+'Paren.Protected.CellBound.by_cells' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paren.Protected.CellBound.by_free_diagonals' depends on axioms: [propext, Classical.choice, Quot.sound]
+SmallCells.lean SHA256 0982623f10e142899efc3814e8e20c632fc9d5de025a5a0c63478706baeaaf60
+'Paren.Protected.CellBound.Small.forget' does not depend on any axioms
+'Paren.Protected.CellBound.total_linear' does not depend on any axioms
+'Paren.Protected.CellBound.Small.linear' depends on axioms: [propext]
+'Paren.Protected.CellBound.small_cells' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paren.Protected.CellBound.triangles_and_quadrilaterals' depends on axioms: [propext, Classical.choice, Quot.sound]
 Traces.lean SHA256 e51c9f42e5446414d2df8554f54746dea5e46a215c49d33df2d12907233f9abc
 ("D", true)
 ("T", true)
@@ -198,4 +245,4 @@ Traces.lean SHA256 e51c9f42e5446414d2df8554f54746dea5e46a215c49d33df2d12907233f9
 ("sparse", true)
 ("forced", true)
 ("tiny", true)
-PASS: 178 declarations inspected and 8 traces accepted.
+PASS: 221 declarations inspected and 8 traces accepted.

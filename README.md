@@ -2,17 +2,20 @@
 
 This repository contains the proofs, algorithms and reproducibility materials for the paper *Depth-bounded flips in convex polygon triangulations*. A boundary side stays fixed during a flip sequence. The depth cap limits the number of triangles visited from that side to any exit, including both endpoints of the sequence.
 
-## Start with two small examples
+## Common diagonals at a fixed depth
 
 Run from the repository root with Python 3.10 or later, with assertions enabled. These checks require only the standard library.
 
 ```sh
 python3 repro/diagonals/check_joint.py
 python3 repro/diagonals/check_diagonals.py
+python3 repro/diagonals/check_family.py
+python3 repro/diagonals/check_counts.py
 ```
 
 * In the nonagon, fixing [0,2] and [5,7] admits a six-flip path. Fixing [0,2] and [0,3] admits an eight-flip path. Fixing [0,3] and [5,7] together disconnects the endpoints at depth four. The first command replays both lists of removed diagonals and checks all eight protected sets at depths four and five.
 * In the decagon, a shortest route at depth four takes thirteen flips. Every route at this cap has a state missing all four common diagonals. At depth five, three flips suffice with those diagonals intact. Download [the offline viewer](demo/Flips-Lab.html) and open it locally to step through both paths. Its controls are in Chinese.
+* For any k ≥ 1, two triangulations of a (k + 7)-gon share exactly k diagonals. At cap k + 3 no path keeps them all. For each proper subset, a path of at most eight flips keeps that subset. The third command replays all 78 single releases through k = 12. The final command compares all rows of Table 3 with the independent single-diagonal tests. The [enumeration instructions](repro/diagonals/) include the optional C++17 rebuild of the table.
 
 ## Reproduce the calculations
 
@@ -21,7 +24,7 @@ The top-level folders beneath `repro/` are siblings. Preserve their layout. The 
 | Paper | Directory | What the checks establish |
 | --- | --- | --- |
 | Sections 2 and 7 | [Geometry](repro/geometry/) | Flip graphs for 3–11 vertices, computed directly from diagonals |
-| Sections 3 and 7 | [Common diagonals](repro/diagonals/) | Forced removals and the distinction between separate and joint protection |
+| Sections 3 and 7 | [Common diagonals](repro/diagonals/) | Forced removals, minimal incompatible sets and the joint tests in Table 3 |
 | Section 4 | [Entry sides](repro/linear/ALL-BASES.md) | Linear-time reachability and minimum peaks for all possible fixed entries |
 | Sections 5 and 6 | [Distances](repro/solver/) | Exact small-instance distances, near-capacity reduction and path replay |
 | Section 7 | [Proof index](repro/lean/) | Lean statements, their dependencies and the scope of the formalization |
@@ -35,7 +38,7 @@ python3 repro/solver/diameters.py
 python3 repro/solver/test_exact.py
 ```
 
-The full entry run compares 11,139,030 entry choices from 1,125,205 unordered endpoint pairs, including equal endpoints. It covers polygons with 3–10 vertices. The separate forced-removal table counts distinct connected pairs that share a diagonal. Exact distance search can take exponential time and space. The large fan experiment concerns the peak algorithm.
+The full entry run compares 11,139,030 entry choices from 1,125,205 unordered endpoint pairs, including equal endpoints. It covers polygons with 3–10 vertices. The common-diagonal counts use distinct connected pairs that share a diagonal. Exact distance search can take exponential time and space. The large fan experiment concerns the peak algorithm.
 
 ## Verify the proofs
 
@@ -45,7 +48,7 @@ Install Lean 4.19.0 with its standard library. With the matching compiler on PAT
 python3 repro/lean/verify.py
 ```
 
-The verifier compiles in a temporary directory, compares source hashes and the dependency audit, and replays eight traces. The expected result is 178 declarations inspected and eight traces accepted. See [the formal statement index](repro/lean/README.md) for what is covered. The geometric interpretation, implementation performance and external complexity results are outside this proof check.
+The verifier compiles in a temporary directory, compares source hashes and the dependency audit, and replays eight traces. The expected result is 221 declarations inspected and eight traces accepted. See [the formal statement index](repro/lean/README.md) for what is covered. The geometric interpretation, implementation performance and external complexity results are outside this proof check.
 
 ## Rebuild the five figures
 
