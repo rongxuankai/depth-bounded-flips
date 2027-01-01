@@ -1,0 +1,108 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'"><title>十边形翻边实验 · 深度与公共对角线</title>
+<style>
+:root{--ink:#192f45;--sub:#475e72;--line:#bfced9;--pale:#e8f2f9;--blue:#16517b;--warm:#a13e12;--peach:#fff3e8}
+*{box-sizing:border-box}body{margin:0;background:#f5f7f9;color:var(--ink);font:15px/1.55 system-ui,"Noto Sans CJK SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1110px,96%);margin:auto;padding:19px 10px}header,.head,.controls,.settings,.legend,footer{display:flex;align-items:center;justify-content:space-between;gap:10px}header{color:var(--sub);border-bottom:1px solid var(--ink);font-size:12px;letter-spacing:1px;padding-bottom:8px}header b{color:var(--blue);letter-spacing:2px}h1{font:700 clamp(24px,3vw,35px)/1.4 "Noto Serif CJK SC","Songti SC",serif;margin:16px 0 2px}p{margin:5px 0;color:var(--sub)}.intro{margin:0 0 18px}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:white;color:var(--ink);border-radius:4px;padding:7px 14px;min-height:40px;touch-action:manipulation}button:hover:not(:disabled){border-color:var(--blue);background:var(--pale);color:var(--blue)}button:disabled{opacity:.42;cursor:default}button:focus-visible,input:focus-visible{outline:3px solid #d37328;outline-offset:2px}
+.strong,button[aria-pressed=true],.strong:hover:not(:disabled){background:var(--blue);color:white;border-color:var(--blue)}.panel{border:1px solid var(--line);background:white;padding:16px 20px}.settings{padding:11px 18px;margin-bottom:12px;flex-wrap:wrap}.tabs{display:flex;gap:7px;align-items:center}.tabs strong{margin-right:6px}.tabs button{padding:6px 18px;font-weight:600}.outcome{font-weight:600;color:var(--blue);font-size:17px}.outcome.no,.warn{color:var(--warm)}.layout{display:grid;grid-template-columns:1.22fr 1fr;gap:12px}
+.head{font-weight:600}.head span{color:var(--blue)}.head small{font-size:14px}.legend{justify-content:center;font-size:13px;color:var(--sub);flex-wrap:wrap;gap:12px}.legend i{display:inline-block;width:21px;vertical-align:middle;border-top:3px solid var(--ink);margin-right:5px}.legend .common{border-color:var(--warm)}.legend .chg{border-color:#0976ab;border-top-style:dashed}
+#now svg{display:block;width:100%;height:clamp(280px,40vh,410px);margin:3px auto}.controlrow{display:flex;align-items:center;gap:12px;margin:7px 0}input[type=range]{accent-color:var(--blue);min-width:0;flex:1;cursor:pointer;height:26px}.controls{gap:7px}.controls button{flex:1;padding:6px 3px}.controls #jump{flex:1.5}.note{padding:10px 12px;line-height:1.55;min-height:65px;background:var(--pale);margin-top:11px;border-left:3px solid var(--blue);font-size:14px}.note.hot{color:#7e3416;background:var(--peach);border-color:var(--warm)}
+.ends{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 10px}figure{margin:0}figure svg{display:block;width:100%;height:clamp(112px,19vh,175px)}figcaption{text-align:center;font-size:14px;font-weight:600}h2{font-size:16px;margin:2px 0 7px}hr{margin:13px 0;border:0;border-top:1px solid var(--line)}.small{font-size:13.5px}#locks{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0}.lock{padding:6px 2px;font-size:13px}.lock b{display:block;font-size:15px;color:var(--warm)}.lock[aria-pressed=true]{background:var(--peach);color:var(--warm);border:1.5px solid var(--warm)}.lock.missing b{color:#6d7b87;text-decoration:line-through}button.text{background:transparent;border:0;color:var(--blue);padding:0 3px;min-height:32px;font-weight:500;font-size:14px}.hit{cursor:pointer;stroke:transparent;stroke-width:15;pointer-events:stroke}.hit:hover{stroke:#b6481422}label{display:flex;align-items:center;gap:7px;cursor:pointer;margin:6px 0;color:var(--blue);font-weight:600}input[type=checkbox]{width:17px;height:17px;accent-color:var(--blue)}footer{font-size:13px;color:var(--sub);padding:12px 2px;flex-wrap:wrap}details{border-top:1px solid var(--line);padding:9px 0;font-size:14px}summary{cursor:pointer;color:var(--blue);font-weight:600}svg text{user-select:none;pointer-events:none}
+@media(max-width:780px){main{padding:10px 5px;width:97%}.panel{padding:12px}.layout{grid-template-columns:1fr}body{font-size:14px}.settings{gap:5px}.tabs{gap:5px}.tabs button{padding:4px 12px}.tabs strong{margin-right:2px}.outcome{font-size:15px}.intro{font-size:13px;margin-bottom:12px}#now svg{height:min(74vw,306px)}.controls{font-size:13px}.legend{gap:9px}header{font-size:11px}header b{letter-spacing:1px}h1{margin-top:10px}.note{min-height:0}figure svg{height:min(38vw,180px)}}@media(max-width:390px){h1{font-size:21px}.head small{font-size:12px}.settings{padding:8px}.tabs button{padding:3px 9px}.legend{font-size:12px}.controls button{font-size:12px}.outcome{font-size:14px}.panel{padding:10px}}
+</style>
+<main>
+<header><b>GEOMETRY LAB　/　01</b><span>十边形 · 离线实验</span></header>
+<h1>为什么要拆掉两端都有的线？</h1>
+<p class="intro">从剖分 S 变到 T，每次替换一条对角线。两端有 4 条相同的橙线。把深度上限从 4 改成 5，或点任意橙线禁止拆除，观察最短路径的变化。</p>
+<div class="settings panel"><div class="tabs"><strong>深度上限</strong><button id="h4">4 层</button><button id="h5">5 层</button></div><div class="outcome" id="answer" aria-live="polite"></div><button id="reset" class="text">重置实验</button></div>
+<div class="layout">
+<section class="panel"><div class="head"><span id="where"></span><small id="depth"></small><small id="stay"></small></div>
+<div id="now"></div>
+<div class="legend"><span><i></i>基边 0–9</span><span><i class="common"></i>公共线</span><span><i class="chg"></i>下一步拆除</span></div>
+<div class="controlrow"><input type="range" id="seek" aria-label="选择翻边步骤" min="0" max="13" value="0"><b id="pos"></b></div>
+<div class="controls"><button id="prev">上一步</button><button class="strong" id="play">播放</button><button id="next">下一步</button><button id="jump">定位第 7 步</button></div>
+<div id="note" class="note" aria-live="polite"></div></section>
+<section class="panel"><div class="ends"><figure><div id="start"></div><figcaption>起点 S · 深度 4</figcaption></figure><figure><div id="goal"></div><figcaption>终点 T · 深度 4</figcaption></figure></div><hr>
+<div class="head"><h2>保护公共对角线</h2><button id="clear" class="text">清空保护</button></div>
+<p class="small">选中的线必须从头到尾保留。再次点选即可解除。</p><div id="locks"></div>
+<hr><h2>第 7 次翻边为何关键？</h2>
+<p class="small">限深 4 时，所有路径都必须跨过同一对剖分 U 和 V。此时 4 条公共线全部消失。演示的最短路在第 7 次将 4–9 换成 0–5。</p>
+<label><input type="checkbox" id="block">禁止 U 与 V 之间的这一次交换</label>
+<p class="small" id="explain"></p></section>
+</div>
+<footer><span id="stats"></span><span>十边形共 1,430 种剖分 · 本机广度优先搜索</span></footer>
+<details><summary>深度与最短路径是怎样算的？</summary><p>从粗基边 0–9 进入，走到另一条边，沿途经过的三角形数就是那一侧的深度。主图中的数字表示到该三角形经过的面数。取所有出口中的最大值，得到整张剖分的深度。</p><p>程序枚举全部 7 条互不交叉的对角线组合。两个剖分若只差一条线，就由一次翻边相连。先排除超过深度上限或缺少受保护线的剖分，再按需删除 U 与 V 的双向连接，最后从 T 做广度优先搜索，逐层计算最少步数。存在并列最短路时，优先展示文中路线。禁用 U 与 V 的连接只影响这两个特定剖分间的交换。</p></details>
+</main><script>
+"use strict";
+const el=id=>document.getElementById(id),label=d=>Math.floor(d/10)+'–'+d%10;
+const S=[3,4,13,46,49,68,69],T=[3,5,13,35,59,68,69],C=S.filter(e=>T.includes(e));
+const diag=[],states=[],depths=[],index=new Map(),adj=[],groups=new Map();
+for(let i=0;i<10;i++)for(let j=i+2;j<10;j++)if(j-i<9)diag.push(10*i+j);
+function cross(e,f){const a=Math.floor(e/10),b=e%10,c=Math.floor(f/10),d=f%10;return a<c&&c<b&&b<d||c<a&&a<d&&d<b}
+function generate(row,choices){
+ if(row.length===7){let k=states.length;states.push(row);index.set(row.join(),k);adj.push([]);
+ depths.push(Math.max(...Array.from({length:9},(_,p)=>1+row.filter(d=>Math.floor(d/10)<=p&&d%10>p).length)));
+ for(let e of row){let key=row.filter(x=>x!==e).join();if(groups.has(key)){let j=groups.get(key);adj[k].push(j);adj[j].push(k)}else groups.set(key,k)}
+ return}
+ for(let i=0;i<=choices.length+row.length-7;i++){let d=choices[i];generate([...row,d],choices.slice(i+1).filter(f=>!cross(d,f)))}
+}
+generate([],diag);
+const s=index.get(S.join()),t=index.get(T.join());
+function preferred(moves){let r=[s];for(let [a,b] of moves){let z=states[r.at(-1)].map(x=>x===a?b:x).sort((x,y)=>x-y);r.push(index.get(z.join()))}return r}
+const route4=preferred([[13,2],[3,24],[68,79],[69,47],[46,57],[47,59],[49,5],[4,25],[24,35],[25,3],[2,13],[57,69],[79,68]]);
+const route5=preferred([[46,59],[49,5],[4,35]]),U=route4[6],V=route4[7];
+let h=4,locks=new Set(),at=0,path=[],timer=null;
+const points=Array.from({length:10},(_,i)=>{let a=Math.PI/2+(2*i+1)*Math.PI/10;return [170+132*Math.cos(a),170+132*Math.sin(a)]});
+const point=i=>points[i].join(','),ink='#192f45',orange='#ac4114';
+function line(d,c,w,attr=''){let a=points[Math.floor(d/10)],b=points[d%10];return '<line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]+'" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round" '+attr+'/>'}
+function graph(k,big=false,old=-1){
+ let r=states[k],E=new Set([...r,9,...Array.from({length:9},(_,i)=>11*i+1)]),out='<svg viewBox="0 0 340 340" role="img" aria-label="十边形三角剖分，深度 '+depths[k]+'">',nums='',hits='';
+ for(let i=0;i<8;i++)for(let j=i+2;j<10;j++)if(E.has(10*i+j))for(let m=i+1;m<j;m++)if(E.has(10*i+m)&&E.has(10*m+j)){
+ let d=1+r.filter(e=>Math.floor(e/10)<=i&&e%10>=j).length,a=[i,m,j],xy=[0,1].map(l=>a.reduce((sum,z)=>sum+points[z][l],0)/3);
+ let color=big?['','#fbfdff','#ebf4fa','#d5e9f6','#b6d5e8','#ffe1be'][d]:'#edf5fa';
+ if(big&&(k===U||k===V)&&a.every(q=>[0,4,5,9].includes(q)))color='#ffdeba';
+ out+='<polygon points="'+a.map(point).join(' ')+'" fill="'+color+'"/>';
+ if(big){if(j-i===2){xy[0]+=(xy[0]-170)*.019;xy[1]+=(xy[1]-170)*.019}nums+='<text x="'+xy[0]+'" y="'+xy[1]+'" font-size="13" font-weight="600">'+d+'</text>'}}
+ out+='<polygon points="'+points.map(x=>x.join(',')).join(' ')+'" fill="none" stroke="'+ink+'" stroke-width="'+(big?2:3)+'"/>';
+ for(let d of r){let is=C.includes(d);out+=line(d,is?orange:ink,is?(big?4:6):(big?1.65:3));if(locks.has(d))out+=line(d,'#fff7ed',1.3,'stroke-dasharray="2 4"');if(is)hits+=line(d,'transparent',12,'class="hit" data-edge="'+d+'"')}
+ out+=line(9,ink,big?6:8);if(old>=0){if(!C.includes(old))out+=line(old,'#ffffff',5.1);out+=line(old,'#0078aa',3.7,'stroke-dasharray="7 6"')}
+ let digits=points.map(([x,y],i)=>'<text font-size="'+(big?14:22)+'" x="'+(170+(x-170)*1.153)+'" y="'+(170+(y-170)*1.153)+'">'+i+'</text>').join('');
+ return out+'<g fill="'+ink+'" text-anchor="middle" dominant-baseline="central">'+digits+nums+'</g>'+hits+'</svg>'
+}
+function solve(){
+ stop();at=0;
+ const forbidden=(a,b)=>el('block').checked&&((a===U&&b===V)||(a===V&&b===U)),valid=states.map((r,k)=>depths[k]<=h&&[...locks].every(d=>r.includes(d)));
+ let dist=new Int16Array(states.length).fill(-1),queue=[t];dist[t]=0;
+ for(let v of queue)for(let w of adj[v])if(valid[w]&&dist[w]<0&&!forbidden(v,w)){dist[w]=dist[v]+1;queue.push(w)}
+ path=[];
+ if(dist[s]>=0){path.push(s);while(path.at(-1)!==t){let v=path.at(-1),possible=adj[v].filter(w=>dist[w]===dist[v]-1&&!forbidden(v,w)),want=(h===4?route4:route5)[path.length];path.push(possible.includes(want)?want:possible[0])}}
+ el('stats').textContent='合格剖分 '+valid.filter(Boolean).length+' 个　·　可到达 T 的剖分 '+queue.length+' 个';
+ el('answer').textContent=path.length?'最短 '+(path.length-1)+' 步':'无法到达';
+ el('answer').classList.toggle('no',!path.length);
+ for(let cap of [4,5])el('h'+cap).setAttribute('aria-pressed',cap===h);
+ el('explain').textContent=h===5?'放宽一层后，可以只用 3 步保留全部公共线，绕开 U 与 V。':el('block').checked?'删去这条连接，搜索无法从 S 到达 T。清空保护可单独检验这一点。':locks.size?'只要保护其中任意一条线，U 和 V 都不再合格，路径随之消失。':'可勾选上面的选项，独立检验所有路径都必须经过这次交换。';
+ el('start').innerHTML=graph(s);el('goal').innerHTML=graph(t);draw()
+}
+function draw(){
+ let k=path[at]??s,r=states[k],next=path[at+1],old=next===undefined?-1:r.find(d=>!states[next].includes(d)),fresh=next===undefined?-1:states[next].find(d=>!r.includes(d));
+ el('now').innerHTML=graph(k,true,old);
+ el('where').textContent=k===s?'起点 S':k===t?'终点 T':k===U?'必经剖分 U':k===V?'必经剖分 V':'第 '+at+' 步';
+ el('depth').textContent='深度 '+depths[k]+' / '+h;el('stay').textContent='公共线 '+C.filter(d=>r.includes(d)).length+' / 4';
+ for(let d of C){let b=el('e'+d);b.setAttribute('aria-pressed',locks.has(d));b.classList.toggle('missing',!r.includes(d));b.innerHTML='<b>'+label(d)+'</b>'+(locks.has(d)?'已保护':r.includes(d)?'在图中':'已拆除')}
+ let msg=!path.length?(locks.size?'保护公共线后，限深 4 时无法完成转换。试试将上限设为 5。':'禁用必经交换后，起点和终点已被分开。解除禁用即可播放。'):k===t?'已到达 T。'+(h===4?'四条公共线均已恢复，整个过程保持深度 4。':'只用了 3 次翻边，四条公共线全程都在。'):k===U?'下一次是必经交换。四条公共线已全部拆除，把 4–9 换成 0–5 即到达 V。':k===V?'已越过必经交换。还要再走 6 步，才能恢复四条公共线并到达 T。':'下一步将 '+label(old)+' 换成 '+label(fresh)+'。'+(at===0?h===4?'点「定位第 7 步」跳到关键交换之前。':'两个中间剖分会达到深度 5。':'蓝色虚线标出即将拆除的对角线。');
+ el('note').textContent=msg;el('note').classList.toggle('hot',!path.length||k===U||k===V);
+ el('seek').max=Math.max(0,path.length-1);el('seek').value=at;el('seek').disabled=!path.length;
+ el('pos').textContent=path.length?at+' / '+(path.length-1):'无路径';
+ el('prev').disabled=!at;el('next').disabled=next===undefined;el('play').disabled=!path.length;el('jump').disabled=path.length!==14;
+ el('play').textContent=timer?'暂停':k===t?'重播':'播放'
+}
+function stop(){clearInterval(timer);timer=null}
+function go(p){stop();at=p;draw()}
+el('seek').oninput=e=>go(+e.target.value);el('next').onclick=()=>go(at+1);el('prev').onclick=()=>go(at-1);el('jump').onclick=()=>go(6);
+el('play').onclick=()=>{if(timer)stop();else{if(at===path.length-1)at=0;timer=setInterval(()=>{at++;if(at===path.length-1)stop();draw()},1050)}draw()};
+for(let cap of [4,5])el('h'+cap).onclick=()=>{h=cap;solve()};
+for(let d of C)el('locks').insertAdjacentHTML('beforeend','<button class="lock" id="e'+d+'" data-edge="'+d+'"></button>');
+document.addEventListener('click',e=>{const q=e.target.closest('[data-edge]');if(!q)return;let d=+q.dataset.edge;locks.has(d)?locks.delete(d):locks.add(d);solve()});
+el('block').onchange=solve;el('clear').onclick=()=>{locks.clear();solve()};el('reset').onclick=()=>{locks.clear();h=4;el('block').checked=false;solve()};
+solve();
+</script></html>

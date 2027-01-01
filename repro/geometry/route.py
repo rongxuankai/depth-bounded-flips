@@ -1,0 +1,525 @@
+"""Reference construction for ordered full binary trees.
+Python 3.10+, standard library. Shapes are nested pairs with consecutive
+integer leaves beginning at any nonnegative integer. The existence theorem
+and the independent replay verifier are in the accompanying Lean development. The Python
+implementation favors readability and materializes all intermediate states.
+"""
+from functools import lru_cache
+from collections import deque
+
+def leaf(t):
+    return isinstance(t,int)
+
+@lru_cache(maxsize=60000)
+def depths(t):
+    if leaf(t):
+        return (0,)
+    return tuple(x+1 for x in depths(t[0])+depths(t[1]))
+
+def height(t):
+    return max(depths(t))
+
+def size(t):
+    return len(depths(t))
+
+def order(t):
+    if leaf(t):
+        return (t,)
+    return order(t[0])+order(t[1])
+
+def show(t):
+    if leaf(t):
+        return chr(97+t) if t<26 else 'x'+str(t)
+    return '('+show(t[0])+show(t[1])+')'
+
+def balanced(n,start=0):
+    assert n>0
+    if n==1:return start
+    return balanced(n//2,start),balanced(n-n//2,start+n//2)
+
+def rotations(t):
+    """All legal single associativity moves, regardless of depth."""
+    if leaf(t):
+        return
+    a,b=t
+    if not leaf(a):yield a[0],(a[1],b)
+    if not leaf(b):yield (a,b[0]),b[1]
+    for x in rotations(a):yield x,b
+    for y in rotations(b):yield a,y
+
+def expose(t,i):
+    """Raise gap i to the root, emitting every intermediate tree, endpoints included."""
+    assert 0<i<size(t)
+    a,b=t;k=size(a)
+    if i==k:return [t]
+    if i<k:
+        out=[(v,b) for v in expose(a,i)]
+        (l,r),_=out[-1]
+        out.append((l,(r,b)))
+    else:
+        out=[(a,v) for v in expose(b,i-k)]
+        _,(l,r)=out[-1]
+        out.append(((a,l),r))
+    return out
+
+def close_last(u,x):
+    """Move x from the root to the final singleton of u, pairing the two."""
+    if leaf(u):return [(u,x)]
+    l,r=u
+    return [(u,x)]+[(l,v) for v in close_last(r,x)]
+
+def halve(s):
+    """Return the pairing walk and its contracted endpoint.
+
+    Retain the first label in each pair, plus any unmatched final label.
+    Pairs are never split in the lifted recursive walk. A call may see
+    nonconsecutive labels at later levels, but their order is unchanged.
+    """
+    if leaf(s):return [s],s
+    l,r=s
+    left,a=halve(l)
+    path=[(v,r) for v in left]
+    u=left[-1]
+    if size(l)%2:
+        if leaf(r):
+            # Closing the last singleton absorbs the entire right child.
+            path.extend(close_last(u,r)[1:])
+            return path,a
+        raised=expose(r,1)
+        path.extend((u,v) for v in raised[1:])
+        x,r=raised[-1]
+        # The first new state is a root rotation, the rest close the pair.
+        closed=close_last(u,x)
+        path.extend((v,r) for v in closed)
+        u=closed[-1]
+    right,b=halve(r)
+    path.extend((u,v) for v in right[1:])
+    return path,(a,b)
+
+def bridge(s,t):
+    """At most 8 max(0,n-2) rotations at cap max(height(s),height(t))+1.
+
+    This is a global height guarantee. Individual leaf depths need not
+    stay within one level of their corresponding endpoint maxima.
+    """
+    labels=order(s)
+    assert labels==order(t)
+    if s==t:return [s]
+    n=len(labels)
+    left,a=halve(s)
+    right,b=halve(t)
+    blocks={labels[i]:(labels[i],labels[i+1]) for i in range(0,n-1,2)}
+    if n%2:blocks[labels[-1]]=labels[-1]
+    def expand(v):
+        if leaf(v):return blocks[v]
+        return expand(v[0]),expand(v[1])
+    middle=[expand(v) for v in bridge(a,b)]
+    out=concat(left,middle,right[::-1])
+    assert len(out)-1<=8*(n-2)
+    return out
+
+def shortest(s,t,caps):
+    """Breadth-first search for caps at most three."""
+    back={s:None}; todo=deque([s])
+    while todo:
+        u=todo.popleft()
+        if u==t:
+            out=[]
+            while u is not None:
+                out.append(u); u=back[u]
+            return out[::-1],len(back)
+        for v in rotations(u):
+            if v not in back and all(d<=b for d,b in zip(depths(v),caps)):
+                back[v]=u
+                todo.append(v)
+    return None,len(back)
+
+
+from typing import NamedTuple
+class Node(NamedTuple):
+    n:int
+    key:tuple
+    light:bool
+    l:object=None
+    r:object=None
+
+def single(h):
+    if h<0:raise ValueError("height bound is too small")
+    return Node(1,('F',1),h>=1)
+
+def join(a,b,h):
+    if h<1:raise ValueError("height bound is too small")
+    n=a.n+b.n
+    light=(n-1).bit_length()<h
+    tag=('F',n)
+    if h<=3:
+        if h==3 and n==6 and a.n==3:tag=('six',3)
+        if h==3 and n==7:tag=('seven',a.n)
+        return Node(n,tag,light,a,b)
+    if not a.light and not b.light:
+        return Node(n,('D',a.key,b.key),False,a,b)
+    if n==2:return Node(n,tag,True,a,b)
+    q=1<<min(h-4,n.bit_length())
+    # Choose the right child for shortening when possible. Only sizes matter.
+    if b.light and a.n>1:
+        x,y,z=a.l.n,a.r,b.n
+    else:
+        assert a.light and b.n>1
+        x,y,z=a.n,b.l,b.r.n
+    if not y.light:
+        if min(x,z)>2*q:return Node(n,('T',x,y.key,z),False,a,b)
+        if x<=2*q:
+            x+=y.l.n
+            mid=y.r.n
+        else:
+            z+=y.r.n
+            mid=y.l.n
+    else:mid=y.n
+    if min(x,z)>3*q and mid>q:
+        return Node(n,('U',x,mid,z),False,a,b)
+    assert n<=9*q
+    return Node(n,tag,light,a,b)
+
+def classify(t,h):
+    """Explicit stack, a constant number of operations at each node."""
+    todo=[(t,h)];done=[]
+    while todo:
+        u,d=todo.pop()
+        if u is None:
+            b=done.pop();a=done.pop()
+            done.append(join(a,b,d))
+        elif isinstance(u,int):done.append(single(d))
+        else:
+            if d<=0:raise ValueError("height bound is too small")
+            todo.extend([(None,d),(u[1],d-1),(u[0],d-1)])
+    return done[0]
+
+def key(t,h):
+    return classify(t,h).key
+
+def shape_data(t):
+    labels=[];H=0
+    todo=[(t,0)]
+    while todo:
+        u,d=todo.pop()
+        if isinstance(u,int):
+            labels.append(u)
+            H=max(H,d)
+        else:todo.extend([(u[1],d+1),(u[0],d+1)])
+    return labels,H
+
+def same_label(a,b):
+    # D branches have disjoint subtrees. No expansion of a shared subexpression.
+    todo=[(a,b)]
+    while todo:
+        v,w=todo.pop()
+        if type(v)!=type(w):return False
+        if isinstance(v,tuple):
+            if len(v)!=len(w):return False
+            todo.extend(zip(v,w))
+        elif v!=w:return False
+    return True
+
+def reachable(s,t,h):
+    a,x=shape_data(s);b,y=shape_data(t)
+    if a!=b or max(x,y)>h:return False
+    if h>=len(a)-1:return True
+    return same_label(key(s,h),key(t,h))
+
+def minimum_peak(s,t):
+    a,x=shape_data(s);b,y=shape_data(t)
+    if a!=b:raise ValueError("leaf order differs")
+    h=max(x,y)
+    if h>=len(a)-1:return h
+    return h+int(not same_label(key(s,h),key(t,h)))
+
+
+def concat(*paths):
+    out=[]
+    for path in paths:
+        assert path
+        if out:
+            assert out[-1]==path[0],(out[-1],path[0])
+            out.extend(path[1:])
+        else:out.extend(path)
+    return out
+
+def pair(L,R):
+    return [(a,R[0]) for a in L]+[(L[-1],b) for b in R[1:]]
+
+def free(s,t,mid=None):
+    """Reshape outer blocks at depth one. The middle has its own subpath."""
+    (a,b),c=s
+    (l,m),r=t
+    if mid is None:mid=bridge(b,m)
+    assert mid[0]==b and mid[-1]==m
+    if a==l:
+        return pair(pair([a],mid),bridge(c,r))
+    return concat([s,(a,(b,c))],pair(bridge(a,l),pair(mid,[c])),
+                  [(l,(m,c)),((l,m),c)],pair([(l,m)],bridge(c,r)))
+
+def split(s):
+    (a,b),c=s
+    return size(a),size(b),size(c)
+def canon(i,x,y,z):
+    return ((balanced(x,i),balanced(y,i+x)),balanced(z,i+x+y))
+def first(t):
+    while not leaf(t):t=t[0]
+    return t
+
+def pack(s,q):
+    """Make a movable pair whose sum is at most 4q fit one level higher."""
+    x,y,z=split(s);i=first(s);right=s[1]
+    assert x+y<=4*q and y<=2*q
+    if x<=2*q:
+        r=s[0]
+        part=[r]
+    else:
+        M=balanced(2*q,i)
+        rem=balanced(x+y-2*q,i+2*q)
+        cut=expose(rem,x-2*q)
+        a,b=cut[-1]
+        part=[((M,a),b)]+[(M,t) for t in cut[::-1]]
+        r=part[-1]
+    t=balanced(x+y,i)
+    return concat(free(s,(part[0],right)),pair(concat(part,bridge(r,t)),[right]))
+
+def ferry(i,u,v,w,z,q):
+    assert 2*q<u<=3*q and 1<=v<=q and 1<=w<=q
+    A=balanced(2*q,i);B=balanced(u-2*q,i+2*q)
+    C=balanced(v,i+u);E=balanced(w,i+u+v);Z=balanced(z,i+u+v+w)
+    path=[(t,Z) for t in [((A,(B,C)),E),(A,((B,C),E)),(A,(B,(C,E))),((A,B),(C,E))]]
+    return concat(free(canon(i,u+v,w,z),path[0]),path,free(path[-1],canon(i,u,v+w,z)))
+
+def to_pair_center(s,q):
+    x,y,z=split(s);i=first(s)
+    if x+y<=4*q:return pack(s,q)
+    if y==q:return [s]
+    if y>q:return ferry(i,x,y-q,q,z,q)[::-1]
+    return concat(ferry(i,x-q,q,y,z,q),ferry(i,x-q,y,q,z,q)[::-1])
+
+def move_left(s,t,q):
+    if s==t:return [s]
+    assert s[1]==t[1] and order(s)==order(t)
+    return concat(to_pair_center(s,q),to_pair_center(t,q)[::-1])
+
+def mirror(t):
+    top=first(t)*2+size(t)-1
+    def go(u):
+        if leaf(u):return top-u
+        return go(u[1]),go(u[0])
+    return go(t)
+
+def mirror_fit(s):
+    t=mirror(s);a,(b,c)=t
+    r=((a,b),c)
+    return concat([t,r],free(r,canon(first(s),*split(r))))
+def move_right(s,t,q):
+    if s==t:return [s]
+    a,b=mirror_fit(s),mirror_fit(t)
+    return [mirror(u) for u in concat(a,move_left(a[-1],b[-1],q),b[::-1])]
+
+def narrow(s,q):
+    x,y,z=split(s);i=first(s)
+    if y<=q:return [s]
+    if x<=3*q:return move_left(s,canon(i,x+y-q,q,z),q)
+    assert z<=3*q
+    return move_right(s,canon(i,x,q,z+y-q),q)
+
+def increasing(s,t,q):
+    x,y,z=split(s);l,m,r=split(t);i=first(s)
+    assert x<=l and max(y,m)<=q
+    if l<x+y:
+        temp=canon(i,l,x+y-l,z)
+        return concat(move_left(s,temp,q),move_right(temp,t,q))
+    x=x+y-1
+    seq=move_left(s,canon(i,x,1,z),q)
+    rounds=0
+    while x<l:
+        u=min(l-x,(q+1)//2)
+        b=canon(i,x,1+u,z-u)
+        c=canon(i,x+u,1,z-u)
+        seq=concat(seq,move_right(seq[-1],b,q),move_left(b,c,q))
+        x+=u;z-=u;rounds+=1
+    assert rounds<=8
+    return concat(seq,move_right(seq[-1],t,q))
+
+def grid(s,t,q):
+    if s==t:return [s]
+    path=narrow(s,q);end=narrow(t,q)
+    a,b=path[-1],end[-1]
+    core=(increasing(a,b,q) if split(a)[0]<=split(b)[0] else increasing(b,a,q)[::-1])
+    return concat(path,core,end[::-1])
+
+def small(s,t,h):
+    assert h<=3
+    seq,_=shortest(s,t,[h]*size(s))
+    assert seq and len(seq)<=11
+    return seq
+
+def trim(s,h):
+    """Lower a light tree by one level. Recurse separately in sparse roots."""
+    if height(s)<h:return [s]
+    n=size(s);i=first(s)
+    if h<=3:return small(s,balanced(n,i),h)
+    if 6*n<1<<h:return pair(trim(s[0],h-1),trim(s[1],h-1))
+    assert classify(s,h).light and n>=3
+    q=1<<(h-4)
+    p=normal(s,h)
+    x=min(n-2,4*q-1)
+    goal=canon(i,x,1,n-x-1)
+    return concat(p,grid(p[-1],goal,q),pack(goal,q))
+
+def normal(s,h):
+    if size(s)<=2:return [s]
+    l,r=s
+    q=1<<(h-4)
+    L=classify(l,h-1);R=classify(r,h-1)
+    if not (L.light or R.light):return [s]
+    if R.light and not leaf(l):
+        path=pair([l],trim(r,h-1))
+    else:
+        path=pair(trim(l,h-1),[r])
+        a,(b,c)=path[-1];path.append(((a,b),c))
+    (a,b),c=path[-1]
+    x,y,z=split(path[-1])
+    if classify(b,h-2).light:
+        path=concat(path,pair(pair([a],trim(b,h-2)),[c]))
+    elif min(x,z)>2*q:
+        return path
+    elif x<=2*q:
+        a1=balanced(x,first(a))
+        path=concat(path,free(path[-1],((a1,b),c)))
+        u,v=b
+        path.append((((a1,u),v),c))
+    else:
+        c1=balanced(z,first(c))
+        path=concat(path,free(path[-1],((a,b),c1)))
+        u,v=b
+        path.extend([(a,(b,c1)),(a,(u,(v,c1))),((a,u),(v,c1))])
+    core=path[-1]
+    return concat(path,free(core,canon(first(s),*split(core))))
+
+def local(s,t,h):
+    if s==t:return [s]
+    if h<=3:return small(s,t,h)
+    if max(height(s),height(t))<h:return bridge(s,t)
+    if 6*size(s)<1<<h:
+        p=trim(s,h);r=trim(t,h)
+        return concat(p,bridge(p[-1],r[-1]),r[::-1])
+    tag=key(s,h)[0]
+    if tag=='D':return pair(local(s[0],t[0],h-1),local(s[1],t[1],h-1))
+    p=normal(s,h);r=normal(t,h)
+    a,b=p[-1],r[-1]
+    if tag=='F':meet=grid(a,b,1<<(h-4))
+    elif tag=='T':meet=free(a,b,local(a[0][1],b[0][1],h-2))
+    else:
+        assert tag=='U' and a==b
+        meet=[a]
+    return concat(p,meet,r[::-1])
+
+def budget(n):
+    assert n>=1
+    return 60000*n
+
+def construct(s,t,h=None):
+    """Return a route at the specified cap, or at the minimum peak if omitted.
+    A disconnected or illegal pair at a supplied cap gives None.
+    """
+    n=size(s); seq=order(s)
+    if order(t)!=seq or seq!=tuple(range(first(s),first(s)+n)):
+        raise ValueError('Use identically ordered consecutive integer leaf labels.')
+    if h is None:h=minimum_peak(s,t)
+    if not reachable(s,t,h):return None
+    h=min(h,n-1)
+    out=local(s,t,h)
+    assert out[0]==s and out[-1]==t and len(out)-1<=budget(n)
+    assert max(map(height,out))<=h
+    return out
+
+def encode(path):
+    """Zero-based indices in exactly the order of Tight.Replay.options."""
+    codes=[]
+    for a,b in zip(path,path[1:]):
+        j=next((i for i,x in enumerate(rotations(a)) if x==b),None)
+        if j is None:raise ValueError('non-rotation in trace')
+        codes.append(j)
+    return codes
+
+def replay(a,b,h,codes):
+    if height(a)>h:return False
+    for j in codes:
+        if not isinstance(j,int) or j<0:return False
+        a=next((x for i,x in enumerate(rotations(a)) if i==j),None)
+        if a is None or height(a)>h:return False
+    return a==b
+
+def parse(s):
+    """Single letters or dots stand for leaves. Whitespace is ignored."""
+    s=''.join(s.split());i=0;names=[]
+    def read():
+        nonlocal i
+        if i>=len(s):raise ValueError('missing leaf')
+        ch=s[i];i+=1
+        if ch=='(':
+            a=read();b=read()
+            if s[i:i+1]!=')':raise ValueError('missing closing parenthesis')
+            i+=1;return a,b
+        if not (ch.isalpha() or ch=='.'):raise ValueError('expected (, a letter, or .')
+        names.append(ch);return len(names)-1
+    t=read()
+    if i!=len(s):raise ValueError('extra characters')
+    return t,names
+
+
+def erase_loops(path):
+    loc={};out=[]
+    for u in path:
+        if u not in loc:
+            loc[u]=len(out);out.append(u)
+        else:
+            while out[-1]!=u:del loc[out.pop()]
+    return out
+
+def simplify(path,h):
+    """An optional shortening pass. Every new segment is checked for height.
+    The proof uses the unsimplified route; this pass never increases length.
+    """
+    if not path:return path
+    base=erase_loops(path)
+    def compact(p):
+        a,b=p[0],p[-1]
+        if len(p)<=2:return p
+        if b in rotations(a):return [a,b]
+        d=bridge(a,b)
+        if len(d)<=len(p) and all(height(t)<=h for t in d):return d
+        if len(p)<=5:return p
+        cut=len(p)//2
+        return concat(compact(p[:cut+1]),compact(p[cut:]))
+    result=base
+    for _ in range(2):
+        result=erase_loops(compact(result))
+        result=erase_loops(compact(result[::-1]))[::-1]
+    assert len(result)<=len(path) and result[0]==path[0] and result[-1]==path[-1]
+    return result
+
+if __name__=='__main__':
+    import argparse
+    cli=argparse.ArgumentParser(description='Height-bounded binary tree rotations')
+    cli.add_argument('source',nargs='?',default='(a((bc)(de)))')
+    cli.add_argument('target',nargs='?',default='((ab)(c(de)))')
+    cli.add_argument('--cap',type=int,default=None)
+    cli.add_argument('--raw',action='store_true',help='skip optional shortening')
+    args=cli.parse_args()
+    a,na=parse(args.source);b,nb=parse(args.target)
+    if na!=nb:cli.error('different leaf sequences')
+    def draw(t):return na[t] if leaf(t) else '('+draw(t[0])+draw(t[1])+')'
+    h=minimum_peak(a,b) if args.cap is None else args.cap
+    p=construct(a,b,h)
+    if p is None:print('No path under cap',h)
+    else:
+        if not args.raw:p=simplify(p,h)
+        ids=encode(p)
+        if not replay(a,b,h,ids):raise RuntimeError('verification failed')
+        print('cap',h,'moves',len(ids),'codes',ids)
+        for j,t in enumerate(p):print(j,draw(t),'height',height(t))

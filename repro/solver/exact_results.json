@@ -1,0 +1,102 @@
+{
+  "unordered_including_self": [
+    {
+      "cap": 0,
+      "shapes": 1,
+      "pairs": 1,
+      "reachable": 1,
+      "disconnected": 0,
+      "shortest_path_rotations": 0,
+      "largest_distance": 0
+    },
+    {
+      "cap": 1,
+      "shapes": 2,
+      "pairs": 2,
+      "reachable": 2,
+      "disconnected": 0,
+      "shortest_path_rotations": 0,
+      "largest_distance": 0
+    },
+    {
+      "cap": 2,
+      "shapes": 5,
+      "pairs": 6,
+      "reachable": 6,
+      "disconnected": 0,
+      "shortest_path_rotations": 1,
+      "largest_distance": 1
+    },
+    {
+      "cap": 3,
+      "shapes": 26,
+      "pairs": 73,
+      "reachable": 61,
+      "disconnected": 12,
+      "shortest_path_rotations": 62,
+      "largest_distance": 5
+    },
+    {
+      "cap": 4,
+      "shapes": 677,
+      "pairs": 28425,
+      "reachable": 10665,
+      "disconnected": 17760,
+      "shortest_path_rotations": 45198,
+      "largest_distance": 15
+    }
+  ],
+  "near_full": [
+    {
+      "cap": 10,
+      "leaves": 1021,
+      "vacancy": 3,
+      "fixed_splits": 7,
+      "blocks": [
+        [
+          5,
+          3
+        ]
+      ],
+      "residual_leaves": 5,
+      "distance": 5,
+      "codes": [
+        14,
+        16,
+        14,
+        16,
+        15
+      ]
+    },
+    {
+      "cap": 10,
+      "leaves": 1018,
+      "vacancy": 6,
+      "fixed_splits": 13,
+      "blocks": [
+        [
+          5,
+          3
+        ],
+        [
+          5,
+          3
+        ]
+      ],
+      "residual_leaves": 10,
+      "distance": 10,
+      "codes": [
+        14,
+        16,
+        14,
+        16,
+        15,
+        521,
+        523,
+        521,
+        523,
+        522
+      ]
+    }
+  ]
+}
