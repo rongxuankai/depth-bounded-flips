@@ -1,0 +1,20 @@
+Main study
+balanced 80 over cap {'protected': 0, 'parent_first': 1, 'fan': 65, 'peak_fan': 56, 'lawson': 72, 'guarded': 0}
+shorter 18 total flips 6711 to 6581 saving 1.94%
+uniform 80 over cap {'protected': 0, 'parent_first': 8, 'fan': 43, 'peak_fan': 5, 'lawson': 21, 'guarded': 0}
+shorter 77 total flips 9444 to 5932 saving 37.19%
+both 160 over cap {'protected': 0, 'parent_first': 9, 'fan': 108, 'peak_fan': 61, 'lawson': 93, 'guarded': 0}
+shorter 95 total flips 16155 to 12513 saving 22.54%
+Lawson 2:1 over cap 129
+one extra level 66
+minimum quality declined protected 37
+minimum quality declined guarded 18
+minimum quality declined lawson 0
+New layouts
+balanced 20 over cap {'protected': 0, 'parent_first': 1, 'fan': 20, 'peak_fan': 20, 'lawson': 19, 'guarded': 0}
+shorter 6 total flips 2402 to 2355 saving 1.96%
+uniform 20 over cap {'protected': 0, 'parent_first': 5, 'fan': 15, 'peak_fan': 5, 'lawson': 3, 'guarded': 0}
+shorter 19 total flips 3114 to 2129 saving 31.63%
+both 40 over cap {'protected': 0, 'parent_first': 6, 'fan': 35, 'peak_fan': 25, 'lawson': 22, 'guarded': 0}
+shorter 25 total flips 5516 to 4484 saving 18.71%
+All paths, states, walks 1962 191154 14113856

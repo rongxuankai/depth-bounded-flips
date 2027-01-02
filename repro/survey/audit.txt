@@ -1,0 +1,9 @@
+eligible=2126 distinct_heldout_positions_in_changed_cavities=33297
+degree>=3 cavities=1551 entries=8870 multistep=4984
+shortest=17266 capped=17273 planned=17305
+planned_optimal=8838 max_gap=1
+degree>=7 cavities=330 entries=2407 multistep=2022
+shortest=7079 capped=7086 planned=7118
+planned_optimal=2375 max_gap=1
+angle_drop paths=21 cavities=7
+held_out_overshoot paths=814 cavities=167

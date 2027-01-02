@@ -7,13 +7,13 @@ leaves 4 trees 5 cases 35 longest witness 4 using extra level 0
 leaves 5 trees 14 cases 302 longest witness 9 using extra level 15
 leaves 6 trees 42 cases 3017 longest witness 16 using extra level 279
 leaves 7 trees 132 cases 33444 longest witness 25 using extra level 4763
-nested instances 12 leaves 12 longest witness 21
-nested instances 12 leaves 32 longest witness 42
+nested instances 12 leaves 12 longest witness 14
+nested instances 12 leaves 32 longest witness 30
 nested instances 12 leaves 64 longest witness 60
 weighted instances 100 passed
-nested packing 4 leaves 24 longest witness 44
-nested packing 4 leaves 40 longest witness 96
-nested packing 4 leaves 64 longest witness 157
+nested packing 4 leaves 24 longest witness 49
+nested packing 4 leaves 40 longest witness 93
+nested packing 4 leaves 64 longest witness 160
 individual limits 15 leaves 4 passed
 individual limits 15 leaves 13 passed
 individual limits 15 leaves 24 passed

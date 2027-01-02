@@ -1,0 +1,70 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>翻边过程中的查询预算 · 网格回放</title>
+<style>
+*{box-sizing:border-box}body{--ink:#152e3b;--accent:#00776d;--red:#b33312;margin:0;color:var(--ink);font:15px/1.6 system-ui,"Microsoft Yahei",sans-serif;background:#f3f6f6;font-variant-numeric:tabular-nums}main{max-width:1140px;margin:auto;padding:30px 24px}small,.muted{color:#516772}small{letter-spacing:1.1px}h1{font-size:clamp(23px,3vw,33px);margin:6px 0 4px;line-height:1.35}p{margin:6px 0}nav{display:grid;grid-template-columns:repeat(3,1fr);margin:20px 0 12px;gap:8px}button,select{cursor:pointer;font:inherit;color:inherit;border:1px solid #ced9da;background:white;padding:8px 14px;border-radius:4px}nav button{text-align:left;padding:12px 16px}nav b{display:block;font-size:17px}nav span{font-size:13px}button:hover{border-color:#00877c}button.active{background:#143d4b;color:white;border-color:#143d4b}section{display:grid;grid-template-columns:48% 52%;background:white;padding:22px 22px 8px;align-items:center}svg{display:block;width:100%;height:auto}article{padding:0 18px}aside{display:flex;gap:8px;align-items:center;margin:14px 0;flex-wrap:wrap}input{flex:1;min-width:100px;accent-color:var(--accent);cursor:pointer}output{min-width:78px;text-align:center}button:disabled{cursor:default;opacity:.35}h2{font-size:16px;display:flex;align-items:center;justify-content:space-between;margin:0 0 10px}#desc{min-height:60px}select{width:100%;padding:7px;font-size:15px}#numbers{font-size:30px;font-weight:700;margin-top:17px}#numbers span{font-size:15px;font-weight:500}#chart{margin-top:14px;cursor:pointer}footer{font-size:13px;color:#536874;padding-top:10px;border-top:1px solid #d2dddd}#keys{font-size:13px;text-align:center;margin:6px 0 12px}i{width:17px;height:3px;display:inline-block;margin:3px 4px 3px 8px}
+@media(max-width:760px){main{padding:14px 10px}section{display:block;padding:9px}article{padding:5px}#mesh{max-width:352px;margin:auto}nav{gap:4px;margin:12px 0 6px}nav button{padding:8px 5px}nav b{font-size:14px}nav span{font-size:11px}aside{gap:5px}button{padding:6px 9px}#numbers{margin-top:5px}#desc{min-height:0}}
+</style>
+<main>
+<small>局部网格重构　 /　32 个出口　 /　均匀抽样 · 种子 2</small>
+<h1>翻边时，一条查询最多穿过多少个三角形？</h1>
+<p class="muted">起点和终点都不超过 24 个。中途允许多穿过 1 个，固定外圈也计入。</p>
+<nav><button><b>原稿缩短方案</b><span>32 次翻边 · 峰值 31</span></button><button><b>联合预算</b><span>30 次翻边 · 峰值 24</span></button><button><b>逐出口预算</b><span>78 次翻边 · 峰值 24</span></button></nav>
+<section><div><svg viewBox="-53 -53 106 106" id="mesh" role="img" aria-label="凸多边形、固定外圈和实际查询穿过的三角形"></svg>
+<div id="keys"><i style="background:#00776d"></i>锁定边 <i style="background:#915bd0"></i>新对角线 <i style="background:#c8460c"></i>当前查询</div></div>
+<article><h2>选择检查指标 <button id="jump">定位峰值</button></h2>
+<select id="mode"><option>全体查询的最大穿越数</option><option>单条查询相对自身端点的最大增量</option></select>
+<div id="numbers"></div><div id="explain"></div>
+<svg viewBox="0 0 470 165" id="chart" role="img" aria-label="每一步的实际最大值与预算线"></svg>
+<aside><button id="prev" aria-label="上一步">−</button><input id="step" type="range" min="0" aria-label="翻边步骤"><button id="next" aria-label="下一步">+</button><output id="progress"></output></aside>
+<p id="desc"></p></article></section>
+<footer>每一步都从同一条入口边出发，对 32 条穿越内区和固定外圈的线段逐条追踪。高亮显示当前指标最差的查询，平局取编号最小者。拖动进度条或点击曲线可复查中间状态。此例按超限现象选取，完整统计见实验包。</footer></main>
+<script>
+const D=REPLAY_DATA;
+const el=id=>document.getElementById(id),buttons=[...document.querySelectorAll("nav button")],slider=el("step");
+const pt=D.xy.map(([x,y])=>[x/1e6,-y/1e6]),m=33;
+let policy=0,mode=0;
+function line(a,b,color,width){return '<line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]+'" stroke="'+color+'" stroke-width="'+width+'"/>'}
+function poly(t,fill,stroke){return '<polygon points="'+t.map(i=>pt[i].join(",")).join(" ")+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width=".15"/>'}
+function middle(i,j){return pt[i].map((e,k)=>(e+pt[j][k])/2)}
+function cross(P,Q,A,B){
+ const dx=Q[0]-P[0],dy=Q[1]-P[1],u=B[0]-A[0],v=B[1]-A[1],t=((A[0]-P[0])*v-(A[1]-P[1])*u)/(dx*v-dy*u);
+ return [P[0]+t*dx,P[1]+t*dy]
+}
+function values(){return D.paths[policy].states.map(s=>s.info[mode][mode+1])}
+function activate(j){
+ policy=j;mode=el("mode").selectedIndex;buttons.forEach((b,k)=>b.classList.toggle("active",k===j));
+ let v=values();slider.max=v.length-1;slider.value=v.indexOf(Math.max(...v));render()
+}
+function render(){
+ const j=Number(slider.value),path=D.paths[policy],s=path.states[j],v=values(),h=mode?1:D.cap,bad=v[j]>h,c=bad?"#b33312":"#00776d";
+ const [i,q,g,tris]=s.info[mode];let mesh="";
+ for(let a=0;a<m;a++){let b=(a+1)%m;mesh+=poly([b,a,b+m],"#edf1f1","#a8b8bd")+poly([a,a+m,b+m],"#edf1f1","#a8b8bd")}
+ for(let t of s.tri)mesh+=poly(t,"#fcfdfc","#698290");
+ for(let t of tris)mesh+=poly(t,"#ffdfab","#995f2a");
+ for(let [a,b] of path.fixed)mesh+=line(pt[a],pt[b],"#00776d",.62);
+ if(s.add)mesh+=line(pt[s.add[0]],pt[s.add[1]],"#915bd0",.7);
+ const A=middle(0,32),B=middle(i,i+1),first=tris[0],last=tris.at(-1),end=last.filter(k=>k>=m);
+ const u=cross(A,B,pt[first[0]],pt[first[1]]),w=cross(A,B,pt[end[0]],pt[end[1]]);
+ mesh+=line(u,w,"#c8460c",.52);
+ for(let p of [u,w])mesh+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r=".95" fill="#ba3006"/>';
+ el("mesh").innerHTML=mesh;
+ el("numbers").innerHTML='<b style="color:'+c+'">'+(mode?"+":"")+v[j]+'</b> <span> / 预算 '+(mode?"+":"")+h+'　'+(bad?"超出 "+(v[j]-h):"未超限")+'</span>';
+ el("explain").textContent="出口 "+(i+1)+"　内区 "+(q-D.ext[i])+" ＋ 外圈 "+D.ext[i]+" ＝ "+q+"，自身端点上限 "+(D.individual[i]-1);
+ const l=mode?0:Math.min(20,...v)-1,r=mode?10:33,y=z=>132-110*(z-l)/(r-l),x=k=>20+414*k/(v.length-1);
+ let plot='<rect x="20" y="14" width="414" height="'+(y(h)-14)+'" fill="#fff1e9"/>';
+ plot+='<path d="M20 '+y(h)+' H434" stroke="#b33312" stroke-dasharray="5 4"/><text x="442" y="'+(y(h)+4)+'" font-size="13" fill="#b33312">'+h+'</text>';
+ plot+='<polyline points="'+v.map((z,k)=>x(k)+","+y(z)).join(" ")+'" stroke="#265c71" stroke-width="2" fill="none"/>';
+ plot+=line([x(j),14],[x(j),134],"#657d88",1)+'<circle cx="'+x(j)+'" cy="'+y(v[j])+'" r="5" fill="'+c+'"/>';
+ for(let k of [0,Math.floor((v.length-1)/2),v.length-1])plot+='<text x="'+x(k)+'" y="153" text-anchor="middle" fill="#536874" font-size="13">'+k+'</text>';
+ el("chart").innerHTML=plot;
+ el("progress").textContent="第 "+j+" / "+(v.length-1)+" 步";el("prev").disabled=!j;el("next").disabled=j===v.length-1;
+ el("desc").textContent=[
+ "原方案只限制内区穿越数。算上不同长度的外圈，整条查询在中途最多超过统一预算 6 个三角形。",
+ "保留全部公共边，按外圈代价分配内区预算。切换到第二项指标，可以看到仍有短查询多穿过 2 个三角形。",
+ "每条查询各自最多增加 1 个。本例需要 78 次翻边，体现了严格保证可能带来的额外代价。"][policy];
+}
+buttons.forEach((b,k)=>b.onclick=()=>activate(k));el("jump").onclick=el("mode").onchange=()=>activate(policy);slider.oninput=render;
+el("prev").onclick=()=>{slider.stepDown();render()};el("next").onclick=()=>{slider.stepUp();render()};
+el("chart").onclick=e=>{const box=el("chart").getBoundingClientRect();slider.value=Math.round(((e.clientX-box.left)*470/box.width-20)/414*Number(slider.max));render()};
+activate(0)
+</script></html>

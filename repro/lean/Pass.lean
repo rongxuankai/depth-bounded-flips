@@ -6,15 +6,68 @@ same run are paired. A final zero may request its neighbor across a cut.
 The spine terms in the budget pay for exposing and inserting this leaf.
 -/
 namespace Paren.Weighted
-open Tree Length
+open Tree Length Protected.CellBound
+open scoped Classical
 variable {α : Type} {w : α → Nat} {t : Tree α} {p : Tree (Chunk α)}
+
+/-- A positive first leaf pays for an open slot to its left. -/
+def startsPos (w : α → Nat) : List α → Nat
+  | [] => 0
+  | x :: _ => if w x = 0 then 0 else 1
+
+theorem starts_append (l r : Tree α) :
+    startsPos w (word l ++ word r) = startsPos w (word l) := by
+  cases e : word l with
+  | nil => exact False.elim (nonempty _ e)
+  | cons => rfl
+
+/-- Only an open last symbol can require a future right-spine insertion. -/
+noncomputable def reserve (w : α → Nat) (p : Tree (Chunk α)) : Nat :=
+  if pending w p then rs p else 2
+
+theorem reserve_fork (u v : Tree (Chunk α)) :
+    reserve w (u ◇ v) ≤ reserve w v + 1 := by
+  change (if pending w v then rs v + 1 else 2) ≤ (if pending w v then rs v else 2) + 1
+  split <;> omega
+
+theorem reserve_join {u v : Tree (Chunk α)} {r : Tree α}
+    (bar : ¬ (pending w u ∧ ∃ y ys, word r = y :: ys ∧ w y = 0))
+    (ev : word r = flat (word v)) (lv : ls v ≤ ls r) :
+    1 + reserve w (u ◇ v) ≤ reserve w u + ls r + reserve w v + startsPos w (word r) := by
+  have inc := reserve_fork (w:=w) u v
+  by_cases d : pending w u
+  · have pos : startsPos w (word r) = 1 := by
+      cases e : word r with
+      | nil => exact False.elim (nonempty _ e)
+      | cons y ys =>
+        have ne : w y ≠ 0 := fun z => bar ⟨d,y,ys,e,z⟩
+        simp [startsPos,ne]
+    cases r with
+    | fork l r => rw [ls]; omega
+    | tip x =>
+      have closed : ¬ pending w v := by
+        rintro ⟨a,h,ha⟩
+        cases v with
+        | fork l r => rw [ls,ls] at lv; omega
+        | tip c =>
+          change c = .single a at h
+          subst c
+          change [x] = [a] at ev
+          cases ev
+          exact bar ⟨d,x,[],rfl,ha⟩
+      have eq : reserve w (u ◇ v) = reserve w v := by
+        change (if pending w v then rs v + 1 else 2) = (if pending w v then rs v else 2)
+        rw [if_neg closed,if_neg closed]
+      omega
+  · have : reserve w u = 2 := if_neg d
+    omega
 
 def Pass (w : α → Nat) (t : Tree α) : Prop :=
   ∃ (p : Tree (Chunk α)) (i : Nat),
     Walk w (cost w t + 1) i t (unpack p) ∧ clean w (word p) ∧
     cost (wt w) p + 1 ≤ max 1 (cost w t) ∧
-    (pending w p → rs p ≤ rs t) ∧
-    i + ls t + rs t ≤ 2*((word t).length - 1)
+    ls p ≤ ls t ∧
+    i + ls t + reserve w p + startsPos w (word t) ≤ 3 * total (price w) (word p)
 
 theorem singleton {x : α} (e : word t = [x]) : t = .tip x := by
   cases t with
@@ -62,10 +115,11 @@ theorem pass (w : α → Nat) (t : Tree α) : Pass w t := by
     intro a hn
     cases a with
     | tip x =>
-      refine ⟨.tip (.single x),0,.refl (Nat.le_succ _),?_,?_,fun _ => Nat.le_refl _,?_⟩
+      refine ⟨.tip (.single x),0,.refl (Nat.le_succ _),?_,?_,Nat.le_refl _,?_⟩
       · simp [word,clean,flat]
       · rw [cost,cost,wt];omega
-      · simp [ls,rs,word]
+      · by_cases d : w x = 0 <;>
+          simp [reserve, pending, last, ls, rs, startsPos, word, price, total, d]
     | fork l r =>
       rw [word,List.length_append] at hn
       have pl := List.length_pos_iff.mpr (nonempty l)
@@ -73,15 +127,15 @@ theorem pass (w : α → Nat) (t : Tree α) : Pass w t := by
       let H := max (cost w l) (cost w r)
       have hl : cost w l ≤ H := Nat.le_max_left _ _
       have hr : cost w r ≤ H := Nat.le_max_right _ _
-      obtain ⟨u,i,wl,cu,hu,ru,cl⟩ := ih _ (show (word l).length < n by omega) l (Nat.le_refl _)
+      obtain ⟨u,i,wl,cu,hu,lu,cl⟩ := ih _ (show (word l).length < n by omega) l (Nat.le_refl _)
       have left := wl.up (k:=H+1) (by omega)
       have eu := wl.erase.same
       rw [unpack_word] at eu
       unfold Pass
-      rw [cost,word,List.length_append,ls,rs]
+      rw [cost,word,starts_append,ls]
       by_cases borrow : pending w u ∧ ∃ y ys, word r = y :: ys ∧ w y = 0
       case neg =>
-        obtain ⟨v,j,wr,cv,hv,rv,cr⟩ := ih _ (show (word r).length < n by omega) r (Nat.le_refl _)
+        obtain ⟨v,j,wr,cv,hv,lv,cr⟩ := ih _ (show (word r).length < n by omega) r (Nat.le_refl _)
         have posH : 1 ≤ H := by
           apply Classical.byContradiction; intro z
           apply borrow
@@ -101,37 +155,42 @@ theorem pass (w : α → Nat) (t : Tree α) : Pass w t := by
           ((wr.up (k:=H+1) (by omega)).liftR (c:=unpack u) left.erase.stop)
         refine ⟨u ◇ v,i+j,A,glued,?_,?_,?_⟩
         · rw [cost];change _ ≤ max 1 (H+1);omega
-        · intro k
-          have := rv k
-          rw [rs];omega
-        · omega
+        · rw [ls]; omega
+        · have := reserve_join borrow ev lv
+          rw [word,total_append]
+          omega
       obtain ⟨⟨x,ex,dx⟩,y,ys,ey,dy⟩ := borrow
-      specialize ru ⟨x,ex,dx⟩
-      obtain ⟨a,ea,la,ca,closeA⟩ := close u ex dx dy
+      rw [reserve,if_pos (show pending w u from ⟨x,ex,dx⟩)] at cl
+      obtain ⟨a,ea,la,lsa,ca,closeA⟩ := close u ex dx dy
       have cleanA : clean w (word a) := by
         rw [ea];exact closed_clean ex cu dx dy
       have closedA : ¬pending w a := by
         rintro ⟨z,ez,_⟩
         rw [la] at ez
         contradiction
+      have charge : total (price w) (word a) = total (price w) (word u) + 1 := by
+        rw [ea,split_last u,ex,total_append,total_append]
+        simp [total,price,dx]
       have first := left.liftL (c:=r) (by omega)
       cases ys with
       | nil =>
         have rr := singleton ey
         subst r
-        refine ⟨a,i+rs u,first.thenP (closeA.up ?_),cleanA,?_,fun z => False.elim (closedA z),?_⟩
+        refine ⟨a,i+rs u,first.thenP (closeA.up ?_),cleanA,?_,?_,?_⟩
         · omega
         · rw [cost,dy];omega
-        · simp only [rs,word,List.length_cons,List.length_nil];omega
+        · omega
+        · rw [reserve,if_neg closedA]
+          omega
       | cons z zs =>
-        obtain ⟨s,es,hs,sl,sr,sr',pop⟩ := popFirst (w:=w) ey (by simp)
+        obtain ⟨s,es,hs,sl,_,_,pop⟩ := popFirst (w:=w) ey (by simp)
         have small : (word r).length = (word s).length+1 := by rw [ey,es];rfl
         have ps := List.length_pos_iff.mpr (nonempty s)
         have hard : 1 ≤ cost w r ∧ 1 ≤ ls r := by
           cases r with
           | tip x => simp [word] at ey
           | fork a b => rw [cost,ls];omega
-        obtain ⟨v,j,wr,cv,hv,rv,cr⟩ := ih _ (show (word s).length < n by omega) s (Nat.le_refl _)
+        obtain ⟨v,j,wr,cv,hv,_,cr⟩ := ih _ (show (word s).length < n by omega) s (Nat.le_refl _)
         have du : cost w (unpack u) ≤ H := Nat.le_trans (unpack_cost _) (by omega)
         have ext := (pop.up (k:=H+1) (by omega)).liftR (c:=unpack u) (by omega)
         have turn := (Length.rot (h:=H) (w:=w) (a:=unpack u) (b:=.tip y) (c:=s)
@@ -142,25 +201,45 @@ theorem pass (w : α → Nat) (t : Tree α) : Pass w t := by
         refine ⟨a ◇ v,_,first.thenP (ext.thenP (turn.thenP tail)),
           glue cleanA cv (fun z => False.elim (closedA z)),?_,?_,?_⟩
         · rw [cost];change _ ≤ max 1 (H+1);omega
-        · intro k
-          have := rv k
-          rw [rs];omega
-        · omega
+        · rw [ls]; omega
+        · have := reserve_fork (w:=w) a v
+          rw [word,total_append]
+          omega
 
-theorem shorten {w : α → Nat} (t : Tree α) :
-    ∃ p : Tree (Chunk α), clean w (word p) ∧ cost (wt w) p ≤ cost w t - 1 ∧
-      Length.Walk w (cost w t + 1) (2*((word t).length-2)) t (unpack p) := by
-  obtain ⟨p,i,g,c,d,_,fee⟩ := pass w t
-  refine ⟨p,c,by omega,g.pad ?_⟩
-  cases t with
-  | tip x => simp only [word,List.length_cons,List.length_nil] at fee;omega
-  | fork l r => rw [ls,rs] at fee;omega
+theorem flat_length (cs : List (Chunk α)) : (flat cs).length ≤ 2 * cs.length := by
+  induction cs with
+  | nil => exact Nat.le_refl _
+  | cons c cs ih => cases c <;> simp only [flat,List.length_cons] <;> omega
+
+theorem reserve_bound (w : α → Nat) (p : Tree (Chunk α)) (big : 3 ≤ (word p).length) :
+    3 ≤ ls p + reserve w p := by
+  unfold reserve
+  cases p with
+  | tip x => simp [word] at big
+  | fork l r =>
+    cases l <;> cases r <;> simp only [ls, rs] <;> split <;> first | omega | simp [word] at big
+
+theorem shorten {w : α → Nat} (t : Tree α) (big : 5 ≤ (word t).length) :
+    ∃ (p : Tree (Chunk α)) (i : Nat), clean w (word p) ∧ cost (wt w) p ≤ cost w t - 1 ∧
+      Length.Walk w (cost w t + 1) i t (unpack p) ∧ i + 3 ≤ 3 * total (price w) (word p) := by
+  obtain ⟨p,i,g,c,d,l,fee⟩ := pass w t
+  have e := g.erase.same
+  rw [unpack_word] at e
+  rw [e] at big
+  have := flat_length (word p)
+  have := reserve_bound w p (by omega)
+  exact ⟨p,i,c,by omega,g,by omega⟩
 
 end Paren.Weighted
 namespace Paren
+#print axioms Weighted.starts_append
+#print axioms Weighted.reserve_fork
+#print axioms Weighted.reserve_join
 #print axioms Weighted.singleton
 #print axioms Weighted.unit_chunk
 #print axioms Weighted.closed_clean
 #print axioms Weighted.pass
+#print axioms Weighted.flat_length
+#print axioms Weighted.reserve_bound
 #print axioms Weighted.shorten
 end Paren

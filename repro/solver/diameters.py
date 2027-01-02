@@ -35,7 +35,7 @@ def solve(h):
                 for w in g[a]:
                     if w not in d:d[w]=d[a]+1;q.append(w)
             D=max(D,max(d.values()));seen.update(d)
-        assert min(n//3,2**h-n)<=D<=min(60000*n,40000*(2**h-n))
+        assert min(n//3,2**h-n)<=D<=min(294*n,232*(2**h-n))
         ds.append(dict(h=h,n=n,trees=len(group),components=c,diameter=D))
     return ds
 def main():

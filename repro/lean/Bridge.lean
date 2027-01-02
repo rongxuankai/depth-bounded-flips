@@ -7,16 +7,16 @@ namespace Paren.Weighted
 Each global pass decreases the available depth by one. -/
 theorem bridge {α : Type} {w : α → Nat} {s t : Tree α} {h : Nat}
     (hs : cost w s ≤ h) (ht : cost w t ≤ h) (e : word s = word t) :
-    Length.Walk w (h+1) (9*fuel w (word s)) s t := by
+    Length.Walk w (h+1) (6*fuel w (word s)) s t := by
   induction h generalizing α with
   | zero =>
     cases s with
     | fork l r => rw [cost] at hs; omega
     | tip x => exact (Length.bounded hs ht e).pad (by simp [word])
   | succ h ih =>
-    by_cases big : 11 ≤ (word s).length
-    · obtain ⟨p,cp,bp,left⟩ := shorten (w:=w) s
-      obtain ⟨q,cq,bq,right⟩ := shorten (w:=w) t
+    by_cases big : 5 ≤ (word s).length
+    · obtain ⟨p,i,cp,bp,left,feeL⟩ := shorten (w:=w) s big
+      obtain ⟨q,j,cq,bq,right,feeR⟩ := shorten (w:=w) t (by rwa [←e])
       have ef : flat (word p) = word s :=
         (unpack_word p).symm.trans left.erase.same.symm
       have eg : flat (word q) = word t :=
@@ -26,9 +26,9 @@ theorem bridge {α : Type} {w : α → Nat} {s t : Tree α} {h : Nat}
       have lower := left.up (k:=h+2) (by omega)
       have upper := right.sym.up (k:=h+2) (by omega)
       apply ((lower.thenP (lift mid)).thenP upper).pad
-      have saved := drop cp (by rw [ef]; exact big)
+      have saved := drop cp (nonempty p)
       rw [ef] at saved
-      rw [←e]
+      rw [←same] at feeR
       omega
     · apply (Length.bounded hs ht e).pad
       have := peak_le_mass w (word s)

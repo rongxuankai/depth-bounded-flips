@@ -24,50 +24,34 @@ theorem peak_step (w : α → Nat) (cs : List (Chunk α)) :
   | cons c cs ih =>
     cases c <;> simp only [flat, wt, List.map_cons, List.foldr_cons] <;> omega
 
-/-- A positive singleton pays for the possible unpaired zero immediately
-before it. Only the very last zero may remain uncharged. -/
+/-- Compression saves one unit of mass per positive singleton or pair. -/
 theorem pair_mass {w : α → Nat} {cs : List (Chunk α)} (ok : clean w cs) :
-    2*(cs.length + total (wt w) cs) ≤ (flat cs).length + 2*total w (flat cs) + 1 ∧
-    ((∀ y ys, flat cs = y :: ys → w y ≠ 0) →
-      2*(cs.length + total (wt w) cs) ≤ (flat cs).length + 2*total w (flat cs)) := by
+    cs.length + total (wt w) cs + total (price w) cs =
+      (flat cs).length + total w (flat cs) := by
   induction cs with
-  | nil => exact ⟨Nat.zero_le _, fun _ => Nat.zero_le _⟩
+  | nil => rfl
   | cons c cs ih =>
     cases c with
     | single x =>
-      rw [clean] at ok
-      obtain ⟨a,b⟩ := ih ok.2
-      have b := fun e => b (ok.1 e)
-      simp only [flat, List.length_cons, total, List.map_cons, List.sum_cons, wt] at *
-      constructor
-      · by_cases e : w x = 0
-        · specialize b e
-          omega
-        · omega
-      · intro h
-        have := h x (flat cs) rfl
-        omega
+      specialize ih ok.2
+      simp only [flat, List.length_cons, total, List.map_cons, List.sum_cons, wt, price] at *
+      split <;> omega
     | pair x y =>
-      rw [clean] at ok
-      have a := (ih ok.2.2).1
-      simp only [flat, List.length_cons, total, List.map_cons, List.sum_cons, wt] at *
-      constructor
-      · omega
-      · intro h
-        exact False.elim (h x (y :: flat cs) rfl ok.1)
+      specialize ih ok.2.2
+      have := ok.1
+      have := ok.2.1
+      simp only [flat, List.length_cons, total, List.map_cons, List.sum_cons, wt, price] at *
+      omega
 
-/-- Both endpoint passes are paid for by the decrease in fuel. -/
+/-- Only a one-unit loss is possible when deducting the maximum. -/
 theorem drop {w : α → Nat} {cs : List (Chunk α)} (ok : clean w cs)
-    (big : 11 ≤ (flat cs).length) :
-    4*((flat cs).length-2) + 9*fuel (wt w) cs ≤ 9*fuel w (flat cs) := by
+    (ne : cs ≠ []) :
+    total (price w) cs + fuel (wt w) cs ≤ fuel w (flat cs) + 1 := by
   have a := peak_le_mass w (flat cs)
   have b := peak_le_mass (wt w) cs
   have c := peak_step w cs
-  have d := (pair_mass ok).1
-  have k : 1 ≤ cs.length := by
-    cases cs with
-    | nil => simp [flat] at big
-    | cons => simp
+  have d := pair_mass ok
+  have k := List.length_pos_iff.mpr ne
   unfold fuel
   omega
 

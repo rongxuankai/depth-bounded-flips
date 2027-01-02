@@ -19,8 +19,8 @@ theorem induce_cells (a : Legal 0 n u) (p : Keeps n C u) :
 theorem protected_path (a : Legal 0 n u) (b : Legal 0 n v)
     (p : Keeps n C u) (q : Keeps n C v) :
     FixedWalk n (max (depth u) (depth v)+1) C
-      (9*(2*(n-1)-max (depth u) (depth v))) u v ∧
-    FixedWalk n (max (depth u) (depth v)+1) C (18*(n-2)) u v := by
+      (6*(2*(n-1)-max (depth u) (depth v))) u v ∧
+    FixedWalk n (max (depth u) (depth v)+1) C (12*(n-2)) u v := by
   have ma := marked_of_keeps a p
   have mb := marked_of_keeps b q
   have valid : ∀ i j, C i j → i < j ∧ j ≤ n := fun i j l => (edge_range a (p i j l)).2
@@ -32,7 +32,7 @@ theorem protected_path (a : Legal 0 n u) (b : Legal 0 n v)
 
 theorem all_shared (a : Legal 0 n u) (b : Legal 0 n v) :
     FixedWalk n (max (depth u) (depth v)+1)
-      (fun i j => hasEdge 0 n u i j ∧ hasEdge 0 n v i j) (18*(n-2)) u v :=
+      (fun i j => hasEdge 0 n u i j ∧ hasEdge 0 n v i j) (12*(n-2)) u v :=
   (protected_path a b (C:=fun i j => hasEdge 0 n u i j ∧ hasEdge 0 n v i j)
     (fun _ _ h => h.1) (fun _ _ h => h.2)).2
 

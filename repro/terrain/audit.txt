@@ -1,0 +1,1 @@
+interrupted_pairs=92 paths=784 shared_pairs=101 states=28886 walks=804432

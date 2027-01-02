@@ -28,3 +28,15 @@ The separate constructive routines in `route.py` still use recursion.
 For deep paths use `route.encode` and `route.replay` to inspect the moves.
 Printing or comparing deeply nested Python tuples directly can exceed the
 interpreter recursion limit.
+
+For the constructive bound in Section 5 run the additional test below.
+
+    python3 -B test_saturate.py
+
+It compares reachability with independent component searches for all
+28,507 unordered equal-size pairs at caps 0 through 4, including singleton
+trees and self pairs. It checks each returned edge against graph adjacency.
+At caps 5 through 7 it exercises the fill and merge branches explicitly.
+Both copies of route.py share the same construction. The exact solver
+and these constructive paths answer different questions. The latter need
+not have minimum length.

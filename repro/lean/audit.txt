@@ -1,5 +1,5 @@
 Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)
-LinearHeight.lean SHA256 3f8e01abf1d9fc3ca3305ca5133a04f57887d8a8ebdbb9f0b0ac202ed73a181a
+LinearHeight.lean SHA256 85639401dacab87875244bd4497315ba629a5cb3cd9a66dd8dcaaaf38f15256b
 ("six", false, true, 4)
 ("ten", false, true, 5)
 ("detour", true, false, true)
@@ -48,7 +48,18 @@ LinearHeight.lean SHA256 3f8e01abf1d9fc3ca3305ca5133a04f57887d8a8ebdbb9f0b0ac202
 'Paren.Tight.halve' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Paren.Tight.shortenLayer' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Paren.Tight.linearBridge' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Paren.Tight.rounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paren.Tight.adapt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paren.Tight.mergePair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paren.Tight.preparePair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paren.Tight.saturate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paren.Tight.shrinkGrid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paren.Tight.fillGrid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paren.Tight.joinFilled' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paren.Tight.lowerCore' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paren.Tight.trimReady' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paren.Tight.enter' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paren.Tight.repCharge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paren.Tight.charged' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Paren.Tight.grid' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Paren.Tight.outW' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Paren.Tight.lower' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -121,7 +132,7 @@ Refinements.lean SHA256 dee3fc6d6c8195364ba698215bf6ceeb13e0caf1e424f5344c5dd5f3
 'Paren.Tight.Query.add_bound' depends on axioms: [propext, Quot.sound]
 'Paren.Tight.Query.search_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Paren.Tight.Query.exact_reduction' depends on axioms: [propext, Classical.choice, Quot.sound]
-FlipLength.lean SHA256 62ead7b1bb1777b94b2d29a7cff71aa037c2000218d4338ee4056a2f483e7ec6
+FlipLength.lean SHA256 ff59b0abe8a583e78f7e272285dd9a180e6477568d17ee656984a1fc8d77af18
 'Paren.Polygon.FlipWalk.erase' does not depend on any axioms
 'Paren.Polygon.FlipWalk.decode' depends on axioms: [propext]
 'Paren.Polygon.encode_walk' depends on axioms: [propext, Quot.sound]
@@ -236,12 +247,12 @@ SmallCells.lean SHA256 0982623f10e142899efc3814e8e20c632fc9d5de025a5a0c63478706b
 'Paren.Protected.CellBound.Small.linear' depends on axioms: [propext]
 'Paren.Protected.CellBound.small_cells' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Paren.Protected.CellBound.triangles_and_quadrilaterals' depends on axioms: [propext, Classical.choice, Quot.sound]
-Packet.lean SHA256 c666aef15d509de6290fd845c515ba64305f95a232e2bf90844b2cd6db42f7f0
+Packet.lean SHA256 8519c56367cda08c9c0436f71d750443f92c44a4893a59549ad48e8a5a170423
 
 Spines.lean SHA256 16e79e6d7fc7840317f3780fda87891741ce90ce77dc7826dc4f553613110dce
 'Paren.Weighted.popFirst' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Paren.Weighted.unique' depends on axioms: [propext]
-Machinery.lean SHA256 fbc9c38b34397e8cd784795afd2ddec9b1355a3ae67e025519353361c30a0e3a
+Machinery.lean SHA256 973fa2cfb3b58a81a9331805c659885d2a3ed363e4cbc8f574525d5f0ef2f8a4
 'Paren.Weighted.flat_append' depends on axioms: [propext]
 'Paren.Weighted.unpack_word' depends on axioms: [propext]
 'Paren.Weighted.unpack_cost' depends on axioms: [propext, Quot.sound]
@@ -251,18 +262,23 @@ Machinery.lean SHA256 fbc9c38b34397e8cd784795afd2ddec9b1355a3ae67e025519353361c3
 'Paren.Weighted.stitch' depends on axioms: [propext]
 'Paren.Weighted.glue' depends on axioms: [propext, Quot.sound]
 'Paren.Weighted.close' depends on axioms: [propext, Classical.choice, Quot.sound]
-Accounting.lean SHA256 2ebd0e5b33c299a59fb6a905955287958b2bddc5a81bd3f635e49926c74d1475
+Accounting.lean SHA256 7c648380526f13d2c73f3f0507eaf91b05578e7844288344a766042bf1d2259a
 'Paren.Weighted.peak_le_mass' depends on axioms: [propext, Quot.sound]
 'Paren.Weighted.peak_step' depends on axioms: [propext, Quot.sound]
 'Paren.Weighted.pair_mass' depends on axioms: [propext, Quot.sound]
 'Paren.Weighted.drop' depends on axioms: [propext, Quot.sound]
-Pass.lean SHA256 9054278765d6d3d6325b9ecc1b814134f856791361a250d6e403325a4e2377ab
+Pass.lean SHA256 64419467bf4211b594e998305a566b6dd43f59467483f4f78c0b760e21d5f1b1
+'Paren.Weighted.starts_append' depends on axioms: [propext]
+'Paren.Weighted.reserve_fork' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paren.Weighted.reserve_join' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Paren.Weighted.singleton' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Paren.Weighted.unit_chunk' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Paren.Weighted.closed_clean' depends on axioms: [propext]
 'Paren.Weighted.pass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paren.Weighted.flat_length' depends on axioms: [propext, Quot.sound]
+'Paren.Weighted.reserve_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Paren.Weighted.shorten' depends on axioms: [propext, Classical.choice, Quot.sound]
-Bridge.lean SHA256 5aa8185c600d02fe107d751728a4e338dadef853e328ce55639ffb78c1e82a17
+Bridge.lean SHA256 dc55251b28b226d3e1013aac9ec8803a183db8ed30fbd7276143f9b6daff8d4d
 'Paren.Weighted.bridge' depends on axioms: [propext, Classical.choice, Quot.sound]
 Telescope.lean SHA256 19f2d7e65c4010bb584c9506370d918b813a7bd73609590525c23ae9c2b3973c
 'Paren.Protected.CellBound.units_symm' depends on axioms: [propext]
@@ -275,8 +291,8 @@ Telescope.lean SHA256 19f2d7e65c4010bb584c9506370d918b813a7bd73609590525c23ae9c2
 'Paren.Protected.CellBound.merge_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Paren.Protected.CellBound.Hierarchy.relative' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Paren.Protected.CellBound.Hierarchy.telescope' depends on axioms: [propext, Classical.choice, Quot.sound]
-General.lean SHA256 0fc9ccc60f90ed7c790ef194ac70914fcef2d621fc33b7caa45f82c225664ece
-'Paren.Protected.CellBound.weighted_nine' depends on axioms: [propext, Classical.choice, Quot.sound]
+General.lean SHA256 7461ab25defe4abc6055b94e2d4b342bdbdb52397ead783aa7b7ebbffeb63e7f
+'Paren.Protected.CellBound.weighted_six' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Paren.Protected.CellBound.protected_linear' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Paren.Protected.CellBound.protected_min' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Paren.Protected.CellBound.protected_uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -313,7 +329,7 @@ RealizeCells.lean SHA256 d1e6c28e6fe047a0d48b24898f9d800c1d67ed27ce90e8fd0b0db22
 'Paren.Protected.CellBound.Realize.realize' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Paren.Protected.CellBound.Realize.valid_has' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Paren.Protected.CellBound.Realize.realize_marked' depends on axioms: [propext, Classical.choice, Quot.sound]
-ProtectedPolygon.lean SHA256 aee831ea626066881b5762c031afbb169ee2fee200edc370b84f7b08b40b4e14
+ProtectedPolygon.lean SHA256 121bf319c8e9238606e46625e9ead6d28b6a0d9658c1379a8025f8655c908508
 'Paren.Polygon.induce_cells' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Paren.Polygon.protected_path' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Paren.Polygon.all_shared' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -322,10 +338,50 @@ SharpProtected.lean SHA256 1954b222a04c74fe8a1c4f23b1a8b64268296e73db590ed490e0e
 'Paren.Polygon.wrap_mark' depends on axioms: [propext, Quot.sound]
 'Paren.Polygon.wrap' depends on axioms: [propext, Quot.sound]
 'Paren.Polygon.protected_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
-ExitCaps.lean SHA256 903dd60775abb5a80fa4bc2606e0b210b1b0509d77bbde37cfbd88e2077de6a0
+ExitCaps.lean SHA256 8830f163d155e0ce1fb70a269c85d0c40bff19eb6376978210207b25e3d1370f
 'Paren.Weighted.total_bounded' depends on axioms: [propext, Quot.sound]
 'Paren.Weighted.fuel_bounded' depends on axioms: [propext, Quot.sound]
 'Paren.Weighted.exit_caps' depends on axioms: [propext, Classical.choice, Quot.sound]
+Guard.lean SHA256 9d60a0a52c7ff63ef0516da15f0b95b2c55e396d2d547273bc9a4d2b6d359736
+'Paren.Polygon.FixedWalk.raiseCap' does not depend on any axioms
+'Paren.Polygon.Guard.select_best' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paren.Polygon.Guard.safe_substitution' depends on axioms: [propext, Classical.choice, Quot.sound]
+Channels.lean SHA256 adc0e9f863c80e98a8205dc467f6d788f5afecd4c73c63d5a04f9aa979e40b46
+'Paren.Channels.nested' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Paren.Channels.channel' depends on axioms: [propext, Quot.sound]
+FanFilter.lean SHA256 375bb7bc34b22453fcb62eee72aa4c8e329b08948eeaf2535f7a52e52d9ba1f9
+'FanFilter.interval' depends on axioms: [propext, Quot.sound]
+'FanFilter.depth_add' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FanFilter.closed_form' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FanFilter.prefix_iff' depends on axioms: [propext, Quot.sound]
+'FanFilter.branch_iff' depends on axioms: [propext, Quot.sound]
+'FanFilter.peak_iff' depends on axioms: [propext, Quot.sound]
+'FanFilter.fits_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FanFilter.reject' depends on axioms: [propext, Classical.choice, Quot.sound]
+FanBand.lean SHA256 6d84aa822ba355a17bda57ed0e0ec8689ffa2a1bd70bc4d8ce3f6ab475eb3603
+'FanBand.scan_spec' depends on axioms: [propext, Quot.sound]
+'FanBand.first_exit' depends on axioms: [propext, Quot.sound]
+'FanBand.branch_limit' depends on axioms: [propext, Quot.sound]
+'FanBand.reversed' depends on axioms: [propext, Quot.sound]
+'FanBand.band_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FanBand.between' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FanBand.branch_floor' depends on axioms: [propext, Quot.sound]
+'FanBand.cap_floor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FanBand.radius_iff' depends on axioms: [propext, Quot.sound]
+'FanBand.screen' depends on axioms: [propext, Classical.choice, Quot.sound]
+FanOrder.lean SHA256 dc68d10b11ce67162e68ad1d9b28df52dfcc3053f964fab9e83ccd3e8cd5ab7c
+'FanOrder.east_signs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FanOrder.west_signs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FanOrder.peripheral' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FanOrder.valley_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FanOrder.center_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FanOrder.ordered_peak' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FanOrder.near_first' depends on axioms: [propext, Classical.choice, Quot.sound]
+Monitor.lean SHA256 0206a43e71521c75c924d348b1163f27a5cc8e26f011b513dfe778666ff50a2f
+'Monitor.delta' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Monitor.joint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Monitor.combine' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Monitor.lazy_add' depends on axioms: [propext, Quot.sound]
 Traces.lean SHA256 e51c9f42e5446414d2df8554f54746dea5e46a215c49d33df2d12907233f9abc
 ("D", true)
 ("T", true)
@@ -335,4 +391,4 @@ Traces.lean SHA256 e51c9f42e5446414d2df8554f54746dea5e46a215c49d33df2d12907233f9
 ("sparse", true)
 ("forced", true)
 ("tiny", true)
-PASS: 297 declarations inspected and 8 traces accepted.
+PASS: 347 declarations inspected and 8 traces accepted.

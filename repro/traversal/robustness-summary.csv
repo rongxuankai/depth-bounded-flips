@@ -1,0 +1,9 @@
+n,model,stretch,method,cases,median_b,median_flips,median_peak,median_excess,max_excess,violations,walks,bad_walks
+64,balanced,1,protected,20,13.5,121.0,14.5,1.0,1,0,155008,0
+64,balanced,1,parent_first,20,13.5,121.0,14.5,1.0,2,1,155008,4
+64,balanced,1,fan,20,13.5,85.5,30.0,14.5,34,20,110272,24773
+64,balanced,1,lawson,20,13.5,155.5,17.0,5.0,8,19,201728,11446
+64,uniform,1,protected,20,29.0,150.5,29.0,0.0,1,0,200576,0
+64,uniform,1,parent_first,20,29.0,150.5,29.5,0.0,3,5,200576,179
+64,uniform,1,fan,20,29.0,88.0,37.0,10.0,32,15,115520,7373
+64,uniform,1,lawson,20,29.0,160.0,29.5,0.0,2,3,210752,28

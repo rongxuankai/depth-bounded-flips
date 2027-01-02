@@ -1,0 +1,5 @@
+n,model,stretch,method,cases,median_b,median_flips,median_peak,median_excess,max_excess,violations,walks,bad_walks
+64,balanced,1,peak_fan,20,13.5,91.5,26.0,10.5,21,20,119744,22477
+64,balanced,1,guarded,20,13.5,121.0,14.5,1.0,1,0,152000,0
+64,uniform,1,peak_fan,20,29.0,95.0,30.0,0.0,9,5,121664,1524
+64,uniform,1,guarded,20,29.0,94.5,30.0,0.0,1,0,137536,0

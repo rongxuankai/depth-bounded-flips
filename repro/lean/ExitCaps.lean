@@ -33,11 +33,11 @@ theorem fuel_bounded (bound : ∀ x ∈ xs, w x ≤ D) :
       List.length_cons, Nat.succ_sub_one] at *
     omega
 
-/-- Exit caps in an interval of width D need at most 9(r-1)(D+1)
+/-- Exit caps in an interval of width D need at most 6(r-1)(D+1)
 rotations when each cap can increase by one throughout the walk. -/
 theorem exit_caps (sa : Fits u 0 a) (sb : Fits u 0 b) (eq : word a = word b)
     (range : ∀ x ∈ word a, u x ≤ h ∧ h ≤ u x + D) :
-    Safe (fun x => u x + 1) (9 * ((word a).length - 1) * (D+1)) a b := by
+    Safe (fun x => u x + 1) (6 * ((word a).length - 1) * (D+1)) a b := by
   have ha : ∀ x ∈ word a, u x ≤ h := fun x m => (range x m).1
   have hb : ∀ x ∈ word b, u x ≤ h := by rw [←eq]; exact ha
   have ca : cost (fun x => h-u x) a ≤ h := (by_cost ha 0 0).mpr sa

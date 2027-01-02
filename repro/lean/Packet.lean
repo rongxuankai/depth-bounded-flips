@@ -13,6 +13,11 @@ def wt (w : α → Nat) : Chunk α → Nat
  | .single x => w x - 1
  | .pair x y => max (w x) (w y)
 
+/-- Count one unit for every pair and every positive singleton. -/
+def price (w : α → Nat) : Chunk α → Nat
+ | .single x => if w x = 0 then 0 else 1
+ | .pair _ _ => 1
+
 def flat : List (Chunk α) → List α
  | [] => []
  | .single x :: xs => x :: flat xs

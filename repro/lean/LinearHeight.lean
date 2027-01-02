@@ -3025,16 +3025,19 @@ theorem freeW {a' b' c' : B}
     (ha : ht a ≤ k+2) (hb : ht b ≤ k+2) (hc : ht c ≤ k+2)
     (ha' : ht a' ≤ k+2) (hc' : ht c' ≤ k+2)
     (ea : sz a = sz a') (p : W (k+2) i b b') (ec : sz c=sz c') :
-    W (k+4) (18*V k+i) ((a ◇ b) ◇ c) ((a' ◇ b') ◇ c') := by
+    W (k+4) (16*V k+i) ((a ◇ b) ◇ c) ((a' ◇ b') ◇ c') := by
   have hb' := finish p
   apply ((turnW ha hb hc).thenP
-    ((both (compact ha ha' ea) (leftW p hc)).thenP
-      ((turnW ha' hb' hc).sym.thenP (rightW (compact hc hc' ec) (by rw [ht_node]; omega))))).pad
-  have := vlow k;have := p2 k;omega
+    ((both (linearBridge ha ha' ea) (leftW p hc)).thenP
+      ((turnW ha' hb' hc).sym.thenP (rightW (linearBridge hc hc' ec) (by rw [ht_node]; omega))))).pad
+  have e := bound ha;have f := bound hc
+  rw [cap2] at e f
+  have := Nat.two_pow_pos k
+  unfold V; omega
 
 theorem fit (ha : ht a ≤ k+2) (hb : ht b ≤ k+1) (hc : ht c ≤ k+2)
     (ea : sz a=x) (eb : sz b=y) (ec : sz c=z) :
-    W (k+4) (22*V k) ((a ◇ b) ◇ c) (triple k x y z) := by
+    W (k+4) (20*V k) ((a ◇ b) ◇ c) (triple k x y z) := by
   subst x;subst y;subst z
   obtain ⟨sa,ca⟩ := spec (pos a) (bound ha)
   obtain ⟨sb,cb⟩ := spec (pos b) (bound hb)
@@ -3042,32 +3045,9 @@ theorem fit (ha : ht a ≤ k+2) (hb : ht b ≤ k+1) (hc : ht c ≤ k+2)
   apply (freeW ha (by omega) hc ca cc sa.symm (compact hb cb sb.symm) sc.symm).pad
   have := p1 k;omega
 
-theorem mirrorW (p : Box k x y z) :
-    W (k+4) (23*V k) (rev (triple k x y z)) (triple k z y x) := by
-  obtain ⟨ea,ha⟩ := outSpec p.xp p.xu
-  obtain ⟨eb,hb⟩ := midSpec p.yp p.yu
-  obtain ⟨ec,hc⟩ := outSpec p.zp p.zu
-  have cr : ht (rev (pick (k+2) z)) ≤ k+2 := by simpa [ht] using hc
-  have br : ht (rev (pick (k+1) y)) ≤ k+1 := by simpa [ht] using hb
-  have ar : ht (rev (pick (k+2) x)) ≤ k+2 := by simpa [ht] using ha
-  apply ((turnW cr (Nat.le.step br) ar).sym.thenP
-    (fit cr br ar (by simpa using ec) (by simpa using eb) (by simpa using ea))).pad
-  have := vlow k;omega
-
-theorem smallW (p : Box k x y z) (s : x+y ≤ 4*2^k) :
-    W (k+4) (31*V k) (triple k x y z) (pick (k+2) (x+y) ◇ pick (k+2) z) := by
-  obtain ⟨a,b,t,ea,eb,ha,hb,ht',w⟩ :=
-    packed (h:=k+1) p.xp p.yp (by rw [cap2]; exact s) (by rw [cap1]; exact p.yu)
-  obtain ⟨es,hs⟩ := outSpec (x:=x+y) (Nat.add_pos_left p.xp _) s
-  obtain ⟨ez,hz⟩ := outSpec p.zp p.zu
-  have e := same w
-  rw [sz_node] at e
-  apply ((fit ha hb hz ea eb ez).sym.thenP
-    (leftW (w.thenP (compact ht' hs (by omega))) (Nat.le.step hz))).pad
-  have := p2 k;have := vlow k;omega
 end Paren.Tight
 
-/-! ## 6. Redistributing two adjacent blocks -/
+/-! ## 6. Filling an outside block -/
 
 namespace Paren.Tight
 variable {k x y z l m r : Nat}
@@ -3080,143 +3060,207 @@ theorem shuttleW {A B' C E : B} (a1 : ht A ≤ k+1) (b1 : ht B' ≤ k)
   exact (turnW a1 bc (Nat.le.step e1)).thenP
     ((rightW (turnW b1 c1 e1) (Nat.le.step a1)).thenP (turnW a1 (Nat.le.step b1) ce).sym)
 
-theorem ferryW {u v w z : Nat}
-    (lu : 2*2^k < u) (hu : u ≤ 3*2^k) (lv : 0<v) (hv : v ≤ 2^k)
-    (lw : 0<w) (hw : w ≤ 2^k) (lz : 0<z) (hz : z ≤ 4*2^k) :
-    W (k+4) (47*V k) (triple k (u+v) w z) (triple k u (v+w) z) := by
+variable {a b c u v : B}
+
+/-- Only the two active shapes need to change. -/
+theorem adapt (ha : ht a ≤ k+2) (hb : ht b ≤ k+1) (hc : ht c ≤ k+2)
+    (hu : ht u ≤ k+2) (hv : ht v ≤ k+1) (eu : sz a=sz u) (ev : sz b=sz v) :
+    W (k+4) (8*(sz a-2)+8*(sz b-2)+2) ((a ◇ b) ◇ c) ((u ◇ v) ◇ c) := by
+  apply ((turnW ha (Nat.le.step hb) hc).thenP
+    ((both (linearBridge ha hu eu) (leftW (linearBridge hb hv ev) hc)).thenP
+      (turnW hu (Nat.le.step hv) hc).sym)).pad
+  omega
+
+theorem mergePair (ha : ht a ≤ k+2) (hb : ht b ≤ k+1) (hc : ht c ≤ k+2)
+    (s : sz a+sz b ≤ 4*2^k) :
+    ∃ t, W (k+4) (9*V k-2) ((a ◇ b) ◇ c) t ∧ ht t ≤ k+3 := by
+  obtain ⟨u,v,t,eu,ev,hu,hv,h,w⟩ := packed (h:=k+1) (pos a) (pos b)
+    (by rw [cap2]; exact s) (bound hb)
+  refine ⟨_,((adapt ha hb hc hu hv eu.symm ev.symm).thenP
+    (leftW w (Nat.le.step hc))).pad ?_,by rw [ht_node];omega⟩
+  have := vlow k
+  have := pos a
+  have := pos b
+  unfold V at *
+  omega
+
+/-- Expose a perfect prefix of size 2q, leaving a remainder and a short middle. -/
+theorem preparePair (ha : ht a ≤ k+2) (hb : ht b ≤ k+1) (hc : ht c ≤ k+2)
+    (mv : Move k (sz a) (sz b)) (s : 4*2^k < sz a+sz b) :
+    ∃ A D E, sz A=2*2^k ∧ ht A ≤ k+1 ∧ ht D ≤ k+1 ∧ ht E ≤ k ∧
+      W (k+4) (10*V k) ((a ◇ b) ◇ c) (((A ◇ D) ◇ E) ◇ c) := by
+  have xa := bound ha; have xb := bound hb
+  rw [cap2] at xa; rw [cap1] at xb
   have q := Nat.two_pow_pos k
-  obtain ⟨A,ea,ha⟩ := make (Nat.two_pow_pos (k+1)) (Nat.le_refl _)
+  unfold Move at mv
+  obtain ⟨A,ea,aa⟩ := make (Nat.two_pow_pos (k+1)) (Nat.le_refl _)
   rw [cap1] at ea
-  obtain ⟨B',eb,hb⟩ := make (n:=u-2*2^k) (h:=k) (by omega) (by omega)
-  obtain ⟨C,ec,hc⟩ := make lv hv
-  obtain ⟨E,ee,he⟩ := make lw hw
-  obtain ⟨ez,cz⟩ := outSpec lz hz
-  have M := leftW (shuttleW ha hb hc he) (Nat.le.step cz)
-  refine ((fit (a:=A ◇ B' ◇ C) (x:=u+v) (b:=E) (k:=k)
-    (by simp only [ht_node]; omega) (by omega) cz (by simp only [sz_node]; omega) ee ez).sym.thenP
-    (M.thenP (fit (by rw [ht_node]; omega) (by rw [ht_node]; omega)
-      cz (by rw [sz_node] <;> omega) (by rw [sz_node] <;> omega) ez))).pad ?_
-  have := vlow k;omega
+  by_cases small : sz b ≤ 2^k
+  · obtain ⟨D,ed,dd⟩ := make (n:=sz a-2*2^k) (h:=k+1) (by omega) (by rw [cap1];omega)
+    obtain ⟨E,ee,ee'⟩ := make (pos b) small
+    refine ⟨A,D,E,ea,aa,dd,ee',(adapt ha hb hc (u:=A ◇ D) (v:=E)
+      (by rw [ht_node]; omega) (Nat.le.step ee') (by rw [sz_node];omega) ee.symm).pad ?_⟩
+    have := pos b;unfold V;omega
+  obtain ⟨B',eb,bb⟩ := make (n:=sz a-2*2^k) (h:=k) (by omega) (by omega)
+  obtain ⟨C,ec,cc⟩ := make (n:=sz b-2^k) (h:=k) (by omega) (by omega)
+  obtain ⟨E,ee,ee'⟩ := make q (Nat.le_refl _)
+  refine ⟨A,B' ◇ C,E,ea,aa,by rw [ht_node];omega,ee',?_⟩
+  apply ((adapt ha hb hc (u:=A ◇ B') (v:=C ◇ E)
+    (by rw [ht_node];omega) (by rw [ht_node];omega) (by rw [sz_node];omega)
+    (by rw [sz_node];omega)).thenP (leftW (shuttleW aa bb cc ee').sym (Nat.le.step hc))).pad
+  unfold V;omega
 
-
-theorem largeW (p : Box k x y z) (m : Move k x y) (s : 4*2^k < x+y) :
-    W (k+4) (94*V k) (triple k x y z) (triple k (x+y-2^k) (2^k) z) := by
+/-- Fill the outside block, with no need to restore standard shapes. -/
+theorem saturate (ha : ht a ≤ k+2) (hb : ht b ≤ k+1) (hc : ht c ≤ k+2)
+    (mv : Move k (sz a) (sz b)) (s : 4*2^k < sz a+sz b) :
+    ∃ X Y, sz X=4*2^k ∧ ht X ≤ k+2 ∧ ht Y ≤ k ∧
+      W (k+4) (18*V k) ((a ◇ b) ◇ c) ((X ◇ Y) ◇ c) := by
+  obtain ⟨A,D,E,ea,aa,dd,ee,w⟩ := preparePair ha hb hc mv s
+  have es := same w
+  simp only [sz_node] at es
+  have bd := bound dd; rw [cap1] at bd
+  have be := bound ee
   have q := Nat.two_pow_pos k
-  have xu := p.xu; have yu := p.yu; have yp := p.yp
-  unfold Move at m
-  by_cases h : y=2^k
-  · subst y; rw [Nat.add_sub_cancel]
-    exact stay (by
-      have hx := (outSpec p.xp p.xu).2
-      have hy := (midSpec p.yp p.yu).2
-      have hz := (outSpec p.zp p.zu).2
-      simp only [triple,ht_node]; omega)
-  by_cases hy : 2^k < y
-  · have w := (ferryW (u:=x) (v:=y-2^k) (by omega) (by omega) (by omega) (by omega)
-       q (Nat.le_refl _) p.zp p.zu).sym
-    rw [show y-2^k+2^k=y by omega,show x+(y-2^k)=x+y-2^k by omega] at w
-    exact w.pad (by omega)
-  have w := ferryW (u:=x-2^k) (by omega) (by omega) q (Nat.le_refl _) yp (by omega) p.zp p.zu
-  have t := (ferryW (u:=x-2^k) (by omega) (by omega) yp (by omega) q (Nat.le_refl _) p.zp p.zu).sym
-  rw [show x-2^k+2^k=x by omega, Nat.add_comm (2^k) y] at w
-  rw [show x-2^k+y=x+y-2^k by omega] at t
-  exact (w.thenP t).pad (by omega)
+  obtain ⟨B',eb,bb⟩ := make q (Nat.le_refl _)
+  obtain ⟨C,ec,cc⟩ := make (n:=sz D-2^k) (h:=k) (by omega) (by omega)
+  obtain ⟨G,eg,gg⟩ := make (n:=sz C+sz E-2^k) (h:=k) (by omega) (by omega)
+  have bc : ht (B' ◇ C) ≤ k+1 := by rw [ht_node];omega
+  have ce : ht (C ◇ E) ≤ k+1 := by rw [ht_node];omega
+  have bg : ht (B' ◇ G) ≤ k+1 := by rw [ht_node];omega
+  have d := linearBridge dd bc (by rw [sz_node]; omega)
+  have f := linearBridge ce bg (by simp only [sz_node];omega)
+  have ad : ht (A ◇ D) ≤ k+2 := by rw [ht_node];omega
+  have ab : ht (A ◇ B') ≤ k+2 := by rw [ht_node];omega
+  have abc : ht (A ◇ B' ◇ C) ≤ k+2 := by rw [ht_node];omega
+  have one := (turnW ad (Nat.le.step (Nat.le.step ee)) hc).thenP
+    ((leftW (rightW d (Nat.le.step aa)) (by rw [ht_node];omega : ht (E ◇ c) ≤ k+3)).thenP
+     (turnW abc (Nat.le.step (Nat.le.step ee)) hc).sym)
+  have two := (shuttleW aa bb cc ee).thenP
+    ((rightW f ab).thenP (shuttleW aa bb bb gg).sym)
+  refine ⟨A ◇ B' ◇ B',G,by simp only [sz_node];omega,
+    by simp only [ht_node];omega,gg,?_⟩
+  apply (w.thenP (one.thenP (leftW two (Nat.le.step hc)))).pad
+  rw [sz_node];unfold V;omega
 
-theorem shiftL (p : Box k x y z) (p' : Box k l m z)
-    (ok : Move k x y) (ok' : Move k l m) (e : x+y=l+m) :
-    W (k+4) (188*V k) (triple k x y z) (triple k l m z) := by
-  by_cases s : x+y ≤ 4*2^k
-  · have w := smallW p s; rw [e] at w
-    exact (w.thenP (smallW p' (by omega)).sym).pad (by omega)
-  have w := largeW p ok (by omega); rw [e] at w
-  exact (w.thenP (largeW p' ok' (by omega)).sym).pad (by omega)
+/-! ## 7. At most two saturations per free triple -/
 
-theorem shiftR (p : Box k x y z) (p' : Box k x m r)
-    (ok : Move k z y) (ok' : Move k r m) (e : z+y=r+m) :
-    W (k+4) (234*V k) (triple k x y z) (triple k x m r) := by
-  have w := (mirrorW p).thenP ((shiftL p.flip p'.flip ok ok' e).thenP (mirrorW p').sym)
-  have m := w.mirror
-  rw [rev_rev,rev_rev] at m
-  exact m.pad (by omega)
-end Paren.Tight
+theorem lowerLeft (ha : ht a ≤ k+2) (hb : ht b ≤ k+1) (hc : ht c ≤ k+2)
+    (mv : Move k (sz a) (sz b)) (s : sz a+sz b+sz c ≤ 8*2^k) :
+    ∃ t, W (k+4) (27*V k-1) ((a ◇ b) ◇ c) t ∧ ht t ≤ k+3 := by
+  have := vlow k
+  by_cases small : sz a+sz b ≤ 4*2^k
+  · obtain ⟨t,p,u⟩ := mergePair ha hb hc small
+    exact ⟨_,p.pad (by omega),u⟩
+  obtain ⟨X,Y,ex,hx,hy,w⟩ := saturate ha hb hc mv (by omega)
+  have e := same w
+  simp only [sz_node] at e
+  obtain ⟨t,p,u⟩ := mergePair (a:=rev c) (b:=rev Y) (c:=rev X) (k:=k)
+    (by simpa [ht] using hc) (by simpa [ht] using Nat.le.step hy)
+    (by simpa [ht] using hx) (by simp only [sz_rev];omega)
+  have f := p.mirror
+  simp only [rev,rev_rev] at f
+  exact ⟨_,(w.thenP ((turnW hx (by omega : ht Y ≤ k+2) hc).thenP f)).pad
+    (by omega),by simpa [ht] using u⟩
 
-/-! ## 7. At most eight rounds per free triple -/
+def Filled (k : Nat) (t : B) : Prop :=
+  ∃ A D E, t=(A ◇ D) ◇ E ∧ sz A=4*2^k ∧ sz E=4*2^k ∧
+    ht A ≤ k+2 ∧ ht D ≤ k ∧ ht E ≤ k+2
 
-namespace Paren.Tight
-variable {x y z l m r k d : Nat}
+theorem fillLeft (ha : ht a ≤ k+2) (hb : ht b ≤ k+1) (hc : ht c ≤ k+2)
+    (mv : Move k (sz a) (sz b)) (s : 8*2^k < sz a+sz b+sz c) :
+    ∃ t, W (k+4) (36*V k+2) ((a ◇ b) ◇ c) t ∧ Filled k t := by
+  have cv := bound hc;rw [cap2] at cv
+  obtain ⟨X,Y,ex,hx,hy,w⟩ := saturate ha hb hc mv (by omega)
+  have e := same w
+  simp only [sz_node] at e
+  obtain ⟨Z,D,ez,hz,hd,p⟩ := saturate (a:=rev c) (b:=rev Y) (c:=rev X) (k:=k)
+    (by simpa [ht] using hc) (by simpa [ht] using Nat.le.step hy)
+    (by simpa [ht] using hx) (.inr (by simpa using bound hy))
+    (by simp only [sz_rev];omega)
+  have f := p.mirror
+  simp only [rev,rev_rev] at f
+  have hr : ht (rev D) ≤ k := by simpa [ht] using hd
+  have ht' : ht (rev Z) ≤ k+2 := by simpa [ht] using hz
+  have path := (turnW hx (by omega : ht Y ≤ k+2) hc).thenP
+    (f.thenP (turnW hx (by omega : ht (rev D) ≤ k+2) ht').sym)
+  exact ⟨_,(w.thenP path).pad (by omega),X,rev D,rev Z,rfl,ex,by simpa using ez,hx,hr,ht'⟩
 
-/-- Transfer at most half a middle block, with a single-leaf fallback
-at q=1. The middle returns to a singleton after each round. -/
-theorem rounds (d : Nat) (p : Box k x 1 z) (t : Box k l m r)
-    (mp : m ≤ 2^k) (e : x+1+z=l+m+r) (xl : x ≤ l)
-    (le : l ≤ x+d*((2^k+1)/2)) :
-    W (k+4) (d*(422*V k)+234*V k) (triple k x 1 z) (triple k l m r) := by
-  have q := Nat.two_pow_pos k
-  induction d generalizing x z with
-  | zero =>
-    rw [Nat.zero_mul,Nat.add_zero] at le
-    have eq : x=l := by omega
-    subst x
-    exact (shiftR p t (.inr q) (.inr mp) (by omega)).pad (by omega)
-  | succ d ih =>
-    by_cases eq : x=l
-    · subst x
-      exact (shiftR p t (.inr q) (.inr mp) (by omega)).pad (by omega)
-    let u := min (l-x) ((2^k+1)/2)
-    rw [Nat.succ_mul] at le
-    have px := p.xp;have pz := p.zp;have ux := p.xu;have uz := p.zu
-    have ul := t.xu;have pm := t.yp;have pr := t.zp
-    have up : 0<u := by unfold u;omega
-    have xup : x+u ≤ l := by unfold u;omega
-    have ub : u ≤ (2^k+1)/2 := by unfold u;omega
-    have b : Box k x (1+u) (z-u) := ⟨px,by omega,by omega,ux,by omega,by omega⟩
-    have c : Box k (x+u) 1 (z-u) := ⟨by omega,by omega,by omega,by omega,by omega,by omega⟩
-    have i := shiftR p b (.inr q) (by unfold Move;omega) (by omega)
-    have j := shiftL b c (by unfold Move;omega) (.inr q) (by omega)
-    have g := ih c (by omega) xup (by unfold u;omega)
-    exact (i.thenP (j.thenP g)).pad (by rw [Nat.succ_mul d (422*V k)];omega)
+theorem shrinkGrid (p : Box k x y z) (ok : Move k x y ∨ Move k z y) (s : x+y+z ≤ 8*2^k) :
+    ∃ t, W (k+4) (27*V k) (triple k x y z) t ∧ ht t ≤ k+3 := by
+  obtain ⟨ea,ha⟩ := outSpec p.xp p.xu
+  obtain ⟨eb,hb⟩ := midSpec p.yp p.yu
+  obtain ⟨ec,hc⟩ := outSpec p.zp p.zu
+  have := vlow k
+  cases ok with
+  | inl o =>
+    obtain ⟨t,d,ht'⟩ := lowerLeft ha hb hc (by rw [ea,eb];exact o) (by omega)
+    exact ⟨_,d.pad (by omega),ht'⟩
+  | inr o =>
+    obtain ⟨t,d,ht'⟩ := lowerLeft (k:=k) (a:=rev (pick (k+2) z)) (b:=rev (pick (k+1) y))
+      (c:=rev (pick (k+2) x)) (by simpa [ht] using hc) (by simpa [ht] using hb)
+      (by simpa [ht] using ha) (by simp only [sz_rev,ec,eb];exact o)
+      (by simp only [sz_rev];omega)
+    have f := d.mirror
+    simp only [rev,rev_rev] at f
+    exact ⟨_,((turnW ha (Nat.le.step hb) hc).thenP f).pad (by omega),by simpa [ht] using ht'⟩
 
-theorem increasing (p : Box k x y z) (t : Box k l m r)
-    (yp : y≤2^k) (mp : m≤2^k) (e : x+y+z=l+m+r) (xl : x≤l) :
-    W (k+4) (3798*V k) (triple k x y z) (triple k l m r) := by
-  have px := p.xp; have py := p.yp; have pz := p.zp
-  have ul := t.xu;have uz := p.zu
-  have q := Nat.two_pow_pos k
-  by_cases hi : l < x+y
-  · have b : Box k l (x+y-l) z := ⟨t.xp,by omega,pz,ul,by omega,uz⟩
-    have a := shiftL p b (.inr yp) (.inr (by omega)) (by omega)
-    have g := shiftR b t (.inr (by omega)) (.inr mp) (by omega)
-    exact (a.thenP g).pad (by omega)
-  have b : Box k (x+y-1) 1 z := ⟨by omega,by omega,pz,by omega,by omega,uz⟩
-  have a := shiftL p b (.inr yp) (.inr q) (by omega)
-  have g := rounds 8 b t mp (by omega) (by omega) (by omega)
-  exact (a.thenP g).pad (by omega)
+theorem fillGrid (p : Box k x y z) (ok : Move k x y ∨ Move k z y) (s : 8*2^k < x+y+z) :
+    ∃ t, W (k+4) (37*V k) (triple k x y z) t ∧ Filled k t := by
+  obtain ⟨ea,ha⟩ := outSpec p.xp p.xu
+  obtain ⟨eb,hb⟩ := midSpec p.yp p.yu
+  obtain ⟨ec,hc⟩ := outSpec p.zp p.zu
+  have := vlow k
+  cases ok with
+  | inl o =>
+    obtain ⟨t,d,ht'⟩ := fillLeft ha hb hc (by rw [ea,eb];exact o) (by omega)
+    exact ⟨_,d.pad (by omega),ht'⟩
+  | inr o =>
+    obtain ⟨_,d,A,D,E,rfl,sa,se,aa,dd,ee⟩ := fillLeft (k:=k)
+      (a:=rev (pick (k+2) z)) (b:=rev (pick (k+1) y))
+      (c:=rev (pick (k+2) x)) (by simpa [ht] using hc) (by simpa [ht] using hb)
+      (by simpa [ht] using ha) (by simp only [sz_rev,ec,eb];exact o)
+      (by simp only [sz_rev];omega)
+    have f := d.mirror
+    simp only [rev,rev_rev] at f
+    have u : ht (rev E) ≤ k+2 := by simpa [ht] using ee
+    have v : ht (rev D) ≤ k := by simpa [ht] using dd
+    have w : ht (rev A) ≤ k+2 := by simpa [ht] using aa
+    have g := (turnW ha (Nat.le.step hb) hc).thenP
+      (f.thenP (turnW u (by omega : ht (rev D) ≤ k+2) w).sym)
+    exact ⟨_,g.pad (by omega),rev E,rev D,rev A,rfl,by simpa using se,by simpa using sa,u,v,w⟩
 
-theorem narrow (p : Box k x y z) (ok : Move k x y ∨ Move k z y) :
-    ∃ a b c, Box k a b c ∧ b ≤ 2^k ∧ a+b+c=x+y+z ∧
-      W (k+4) (234*V k) (triple k x y z) (triple k a b c) := by
-  have q := Nat.two_pow_pos k
-  by_cases h : y ≤ 2^k
-  · exact ⟨x,y,z,p,h,rfl,shiftR p p (.inr h) (.inr h) rfl⟩
-  have px := p.xp; have pz := p.zp; have uy := p.yu
-  rcases ok with o | o
-  · unfold Move at o
-    have s : Box k (x+y-2^k) (2^k) z := ⟨by omega,q,pz,by omega,by omega,p.zu⟩
-    exact ⟨_,_,_,s,Nat.le_refl _,by omega,
-       (shiftL p s (by unfold Move;omega) (.inr (Nat.le_refl _)) (by omega)).pad (by omega)⟩
-  · unfold Move at o
-    have s : Box k x (2^k) (z+y-2^k) := ⟨px,q,by omega,p.xu,by omega,by omega⟩
-    exact ⟨_,_,_,s,Nat.le_refl _,by omega,shiftR p s (by unfold Move;omega) (.inr (Nat.le_refl _)) (by omega)⟩
+theorem joinFilled (p : Filled k a) (t : Filled k b) (e : sz a=sz b) :
+    W (k+4) (2*V k) a b := by
+  obtain ⟨A,D,E,rfl,sa,se,aa,dd,ee⟩ := p
+  obtain ⟨U,J,L,rfl,su,sl,uu,jj,ll⟩ := t
+  have := unique_full aa uu (by rw [cap2];exact sa) (by rw [cap2];exact su)
+  subst U
+  have := unique_full ee ll (by rw [cap2];exact se) (by rw [cap2];exact sl)
+  subst L
+  simp only [sz_node] at e
+  have w := (linearBridge dd jj (by omega)).up (Nat.le.step (Nat.le_refl (k+1)))
+  apply (leftW (rightW w aa) (Nat.le.step ee)).pad
+  have := bound dd; unfold V;omega
+
+theorem tripleSize (p : Box k x y z) : sz (triple k x y z) = x+y+z := by
+  simp only [triple,sz_node,(outSpec p.xp p.xu).1,(midSpec p.yp p.yu).1,(outSpec p.zp p.zu).1]
 
 theorem grid (p : Box k x y z) (t : Box k l m r)
     (ox : Move k x y ∨ Move k z y) (ol : Move k l m ∨ Move k r m)
     (e : x+y+z=l+m+r) :
-    W (k+4) (4300*V k) (triple k x y z) (triple k l m r) := by
-  obtain ⟨a,b,c,pa,hb,ea,u⟩ := narrow p ox
-  obtain ⟨d,f,g,pd,hf,ed,v⟩ := narrow t ol
-  by_cases w : a ≤ d
-  · exact (u.thenP ((increasing pa pd hb hf (by omega) w).thenP v.sym)).pad (by omega)
-  · exact (u.thenP ((increasing pd pa hf hb (by omega) (by omega)).sym.thenP v.sym)).pad (by omega)
+    W (k+4) (76*V k) (triple k x y z) (triple k l m r) := by
+  by_cases small : x+y+z ≤ 8*2^k
+  · obtain ⟨a,g,u⟩ := shrinkGrid p ox small
+    obtain ⟨b,f,v⟩ := shrinkGrid t ol (by omega)
+    have h := same g;have j := same f
+    rw [tripleSize p] at h;rw [tripleSize t] at j
+    apply (g.thenP ((compact u v (by omega)).thenP f.sym)).pad
+    have := p3 k; omega
+  obtain ⟨a,g,u⟩ := fillGrid p ox (by omega)
+  obtain ⟨b,f,v⟩ := fillGrid t ol (by omega)
+  have h := same g;have j := same f
+  rw [tripleSize p] at h;rw [tripleSize t] at j
+  exact (g.thenP ((joinFilled u v (by omega)).thenP f.sym)).pad (by omega)
 
 end Paren.Tight
 
@@ -3378,31 +3422,31 @@ open Classical
 variable {a b c t : B} {k h i j n : Nat} {v : Tag}
 
 def Lower (h : Nat) := ∀ {a : B}, ht a ≤ h → Light h a →
-    ∃ t, W h (1100*P h) a t ∧ ht t < h
+    ∃ t, W h (12*P h) a t ∧ ht t < h
 
 abbrev RepAt (k : Nat) := Rep k (label (k+3)) (label (k+2))
 
 def fee (k : Nat) : Tag → Nat
   | D _ _ => 0
-  | _ => 13250*V k
+  | _ => 165*V k
 
 def Out (k : Nat) (v : Tag) (a : B) : Prop :=
   ∃ b, W (k+4) (fee k v) a b ∧ RepAt k v b
 
 def Near (k : Nat) (v : Tag) (a : B) (i : Nat) : Prop :=
-  fee k v=13250*V k ∧ ∃ b, W (k+4) i a b ∧ RepAt k v b
+  fee k v=165*V k ∧ ∃ b, W (k+4) i a b ∧ RepAt k v b
 
 theorem Near.pre (m : Near k v b i) (g : W (k+4) j a b) {r : Nat} (p : j+i≤r) :
     Near k v a r := by
   obtain ⟨e,t,q,s⟩ := m
   exact ⟨e,t,(g.thenP q).pad p,s⟩
 
-theorem Near.done (m : Near k v a i) (p : i≤13250*V k) : Out k v a := by
+theorem Near.done (m : Near k v a i) (p : i≤165*V k) : Out k v a := by
   obtain ⟨e,t,q,s⟩ := m
   exact ⟨t,q.pad (by omega),s⟩
 
 theorem midW (ha : ht a ≤ k+2) (hb : ht b ≤ k+1) (hc : ht c ≤ k+2) :
-    Near k (tune k (sz a) (sz b) (sz c)) ((a ◇ b) ◇ c) (22*V k) := by
+    Near k (tune k (sz a) (sz b) (sz c)) ((a ◇ b) ◇ c) (20*V k) := by
   have ax := bound ha; have by' := bound hb; have cz := bound hc
   rw [cap2] at ax cz; rw [cap1] at by'
   have p : Box k (sz a) (sz b) (sz c) := ⟨pos _,pos _,pos _,ax,by',cz⟩
@@ -3412,7 +3456,7 @@ theorem midW (ha : ht a ≤ k+2) (hb : ht b ≤ k+1) (hc : ht c ≤ k+2) :
   · exact ⟨rfl,_,fit ha hb hc rfl rfl rfl,.main (.grid p (by unfold Move;omega))⟩
 
 theorem triW (ih : Lower (k+2)) (ha : ht a ≤ k+2) (hb : ht b ≤ k+2) (hc : ht c ≤ k+2) :
-    Near k (tri k (label (k+2)) (sz a) b (sz c)) ((a ◇ b) ◇ c) (4448*V k) := by
+    Near k (tri k (label (k+2)) (sz a) b (sz c)) ((a ◇ b) ◇ c) (68*V k) := by
   have q := vlow k;have z := p2 k
   unfold tri
   split
@@ -3471,7 +3515,7 @@ theorem outW (ig : Lower (k+2)) (jf : Lower (k+3)) (e : ht t ≤ k+4) :
       have h' : ht (u ◇ v) ≤ k+3 := by omega
       rw [ht_node] at e
       have m := triW ig (a:=u) (b:=v) (by omega) (by omega) (Nat.le_of_lt_succ w)
-      exact (m.pre (rightW p h') (r:=13250*V k) (by omega)).done (by omega)
+      exact (m.pre (rightW p h') (r:=165*V k) (by omega)).done (by omega)
     by_cases m : Light (k+3) a
     · have pb := pos b
       have nb : 1 < sz b := by
@@ -3489,7 +3533,7 @@ theorem outW (ig : Lower (k+2)) (jf : Lower (k+3)) (e : ht t ≤ k+4) :
       have hu : ht u ≤ k+2 := by omega
       have hd : ht d ≤ k+2 := Nat.le_of_lt_succ w
       exact ((triW ig hd hv hu).pre ((leftW p h').thenP (turnW hd hv hu).sym)
-        (r:=13250*V k) (by omega)).done (by omega)
+        (r:=165*V k) (by omega)).done (by omega)
     have pa := pos a
     have na : 1 < sz a := by
       apply Classical.byContradiction;intro fail
@@ -3508,7 +3552,7 @@ open Tag
 variable {a b : B} {k h n m : Nat} {v w : Tag}
 
 theorem coreW (p : Core k n a) (r : Core k m b) (e : n=m) :
-    W (k+4) (4300*V k) a b := by
+    W (k+4) (76*V k) a b := by
   cases p with
   | small h u =>
     cases r with
@@ -3523,23 +3567,13 @@ theorem coreW (p : Core k n a) (r : Core k m b) (e : n=m) :
       omega
     | grid p op => exact grid s p ok op e
 
-/-- An explicit terminal triple leading to a smaller cap without recursion. -/
-theorem smallTarget (lo : 3≤n) (hi : n ≤ 8*2^k) :
-    ∃ b c, Core k n b ∧ W (k+4) (31*V k) b c ∧ ht c < k+4 := by
-  let x := min (n-2) (4*2^k-1)
-  let z := n-(x+1)
-  have q := Nat.two_pow_pos k
-  have px : 0<x := by unfold x;omega
-  have hx : x+1≤4*2^k := by unfold x;omega
-  have pz : 0<z := by unfold z x;omega
-  have hz : z≤4*2^k := by unfold z x;omega
-  have t : Box k x 1 z := ⟨px,by decide,pz,by omega,by omega,hz⟩
-  have j := Core.grid t (.inl (.inr q))
-  rw [show x+1+z=n by unfold z x;omega] at j
-  refine ⟨_,_,j,smallW t hx,?_⟩
-  have a := (outSpec (x:=x+1) (by omega) hx).2
-  have b := (outSpec pz hz).2
-  rw [ht_node];omega
+theorem lowerCore (p : Core k n a) (s : n ≤ 8*2^k) :
+    ∃ t, W (k+4) (27*V k) a t ∧ ht t < k+4 := by
+  cases p with
+  | small h u => exact ⟨_,stay u,by have := htsz a;omega⟩
+  | grid bx ok =>
+    obtain ⟨t,w,u⟩ := shrinkGrid bx ok s
+    exact ⟨t,w,Nat.lt_succ_of_le u⟩
 
 theorem lowerStep (ig : Lower (k+2)) (jf : Lower (k+3)) : Lower (k+4) := by
   intro a ha light
@@ -3547,13 +3581,13 @@ theorem lowerStep (ig : Lower (k+2)) (jf : Lower (k+3)) : Lower (k+4) := by
   · exact ⟨a,stay ha,by have := htsz a;omega⟩
   obtain ⟨s,Flabel⟩ := (light_test ha).mp light
   rw [cap3] at s
-  obtain ⟨u,v,t,x,y⟩ := smallTarget (by omega) s
   have out := outW ig jf ha
   rw [Flabel] at out
   obtain ⟨b,g,r⟩ := out
   cases r with
   | main p =>
-    refine ⟨v,(g.thenP ((coreW p t rfl).thenP x)).pad ?_,y⟩
+    obtain ⟨v,x,y⟩ := lowerCore p s
+    refine ⟨v,(g.thenP x).pad ?_,y⟩
     simp only [fee,p4];omega
 
 theorem lower (h : Nat) : Lower h := by
@@ -3572,13 +3606,13 @@ theorem lower (h : Nat) : Lower h := by
     | k+4 => intro a ha la; exact lowerStep (ih (k+2) (by omega)) (ih (k+3) (by omega)) ha la
 
 def Diam (h : Nat) := ∀ {a b : B}, ht a ≤ h → ht b ≤ h → label h a=label h b →
-    W h (2500*P h) a b
+    W h (29*P h) a b
 
 /-- Dead roots receive zero normalization cost. In all other cases,
 only the trapped middle can demand an additional recursive comparison. -/
 theorem repW (cf : Diam (k+3)) (cg : Diam (k+2))
     (p : RepAt k v a) (r : RepAt k w b) (e : v=w) :
-    ∃ i, W (k+4) i a b ∧ fee k v + (i + fee k w) ≤ 2500*P (k+4) := by
+    ∃ i, W (k+4) i a b ∧ fee k v + (i + fee k w) ≤ 29*P (k+4) := by
   have j := p2 k; have q := p3 k
   rw [p4]
   cases p <;> cases r <;> simp only [Tag.F.injEq,Tag.D.injEq,Tag.T.injEq,Tag.U.injEq,reduceCtorEq] at e
@@ -3624,49 +3658,85 @@ theorem isLight (ha : ht a ≤ h) (s : 3*sz a < 2^h) : Light h a := by
   apply below h big ha
   unfold threshold;omega
 
-/-- The cost of lowering a light tree depends on its actual size. -/
+/-- Once a light child is short, only the middle and the merge remain. -/
+theorem trimReady {k : Nat} {c : B}
+    (ha : ht a ≤ k+2) (hb : ht b ≤ k+2) (hc : ht c ≤ k+2)
+    (l : Light (k+4) ((a ◇ b) ◇ c)) :
+    ∃ t, W (k+4) (95*V k) ((a ◇ b) ◇ c) t ∧ ht t < k+4 := by
+  have ht' : ht ((a ◇ b) ◇ c) ≤ k+4 := by simp only [ht_node];omega
+  obtain ⟨s,e⟩ := (light_test ht').mp l
+  rw [cap3] at s
+  rw [label_node ha hc b] at e
+  have m := triW (lower _) ha hb hc
+  rw [e] at m
+  obtain ⟨_,u,p,r⟩ := m
+  cases r with
+  | main f =>
+    obtain ⟨v,q,w⟩ := lowerCore f s
+    exact ⟨_,(p.thenP q).pad (by omega),w⟩
+
+/-- If only one child is light, the other contains at least a sixth of
+the capacity of the whole tree. Charge the remaining work to that child. -/
 theorem trim (ha : ht a ≤ h) (l : Light h a) :
-    ∃ t, W h (26400*sz a) a t ∧ ht t < h := by
+    ∃ t, W h (143*sz a) a t ∧ ht t < h := by
   induction h generalizing a with
   | zero => obtain ⟨t,_,w⟩ := l;omega
   | succ h ih =>
-    by_cases dense : 2^(h+1) ≤ 6*sz a
-    · obtain ⟨t,p,w⟩ := lower _ ha l
-      refine ⟨t,p.pad ?_,w⟩
-      unfold P;omega
+    by_cases small : h ≤ 2
+    · obtain ⟨t,p,w⟩ := l
+      have := pos a
+      exact ⟨t,(shortCaps ha (en p) ((sound _).1 p) (by omega)).pad (by omega),w⟩
+    obtain ⟨k,rfl⟩ : ∃ k, h=k+3 := ⟨h-3,by omega⟩
     cases a with
     | tip x => cases x;exact ⟨o,stay ha,Nat.zero_lt_succ _⟩
     | fork u v =>
-      rw [sz_node] at dense ⊢
+      have tag := ((light_test ha).mp l).2
+      rw [label,big] at tag
+      rw [sz_node]
       rw [ht_node] at ha
-      rw [Nat.pow_succ] at dense
-      have pu : ht u ≤ h := by omega
-      have pv : ht v ≤ h := by omega
-      obtain ⟨x,p,c⟩ := ih pu (isLight pu (by omega))
-      obtain ⟨y,q,d⟩ := ih pv (isLight pv (by omega))
-      exact ⟨_,(both p q).pad (by omega),
-        by rw [ht_node];omega⟩
-
-theorem linear (r : R h a b) : W h (60000*sz a) a b := by
-  have ha := st r;have hb := en r;have e := r_size r
-  by_cases dense : 2^h ≤ 6*sz a
-  · apply (diameter h ha hb ((sound h).1 r)).pad
-    unfold P;omega
-  obtain ⟨x,p,c⟩ := trim ha (isLight ha (by omega))
-  obtain ⟨y,q,d⟩ := trim hb (isLight hb (by omega))
-  cases h with
-  | zero => omega
-  | succ h =>
-    have ex := same p; have ey := same q
-    have f := linearBridge (h:=h) (a:=x) (b:=y) (by omega) (by omega) (by omega)
-    apply (p.thenP (f.thenP q.sym)).pad
-    omega
+      have hu : ht u ≤ k+3 := by omega
+      have hv : ht v ≤ k+3 := by omega
+      have big : ∀ {x : B}, ht x ≤ k+3 → ¬ Light (k+3) x →
+          1 < sz x ∧ 95*V k + 1 ≤ 143*sz x := by
+        intro x hx nx
+        have e : 2^(k+3) ≤ 3*sz x := by
+          exact Nat.le_of_not_lt (fun g => nx (isLight hx g))
+        rw [cap3] at e
+        have := Nat.two_pow_pos k
+        unfold V;omega
+      by_cases lv : Light (k+3) v
+      · obtain ⟨y,q,d⟩ := ih hv lv
+        by_cases lu : Light (k+3) u
+        · obtain ⟨x,p,c⟩ := ih hu lu
+          exact ⟨_,(both p q).pad (by omega),by rw [ht_node];omega⟩
+        obtain ⟨gt,cost⟩ := big hu lu
+        obtain ⟨a,b,rfl⟩ := forked u gt
+        have p := rightW q hu
+        rw [ht_node] at hu
+        obtain ⟨t,r,w⟩ := trimReady (a:=a) (b:=b) (by omega) (by omega)
+          (Nat.le_of_lt_succ d) ((light_iff p.erase).mp l)
+        exact ⟨t,(p.thenP r).pad (by omega),w⟩
+      have lu : Light (k+3) u := by
+        apply Classical.byContradiction; intro ne
+        rw [combine,if_neg lv,if_neg ne] at tag
+        contradiction
+      obtain ⟨x,p,c⟩ := ih hu lu
+      obtain ⟨gt,cost⟩ := big hv lv
+      obtain ⟨a,b,rfl⟩ := forked v gt
+      have q := leftW p hv
+      rw [ht_node] at hv
+      have hx := Nat.le_of_lt_succ c
+      have r := q.thenP (turnW hx (a:=x) (b:=a) (c:=b) (by omega) (by omega)).sym
+      obtain ⟨t,s,w⟩ := trimReady hx (a:=x) (b:=a) (c:=b) (by omega) (by omega)
+        ((light_iff r.erase).mp l)
+      exact ⟨t,(r.thenP s).pad (by omega),w⟩
 
 end Paren.Tight
 
-/-! ## 12. Charging only for vacant leaf slots -/
+/-! ## 12. Charging the same path for leaves and vacant slots -/
 
 namespace Paren.Tight
+open Tag
 variable {a b x y : B} {h k n : Nat}
 
 /-- More than three quarters of all slots are occupied. Each child
@@ -3683,43 +3753,175 @@ theorem frozen (ha : ht (a ◇ b) ≤ k+4)
   have v : ¬Light (k+3) b := by intro p; have := p.cap; rw [cap2] at this; omega
   rw [label,big,combine,if_neg v,if_neg u]
 
-/-- When the root is fixed, its two deficits add, with no boundary fee. -/
-theorem vacancies (r : R h a b) : W h (40000*(2^h-sz a)) a b := by
-  induction h using Nat.strongRecOn generalizing a b with
+/-- Trapped middles need no work until the two endpoints are joined. -/
+def entryCost (k : Nat) (v : Tag) : Nat :=
+  match v with
+  | T _ _ _ => 97*V k
+  | _ => fee k v
+
+theorem trappedRep {c : B} {i j : Nat} {v : Tag}
+    (ha : ht a ≤ k+2) (hb : ht b ≤ k+2) (hc : ht c ≤ k+2)
+    (e : tri k (label (k+2)) (sz a) b (sz c) = T i v j) :
+    RepAt k (T i v j) ((a ◇ b) ◇ c) := by
+  have no : ∀ x y z, tune k x y z ≠ T i v j := by
+    intro x y z
+    unfold tune
+    split <;> simp
+  unfold tri at e
+  split at e
+  · exact False.elim (no _ _ _ e)
+  split at e
+  · rw [←e]
+    exact .trapped ha hb hc
+  cases b with
+  | tip _ => rw [rescue] at e; contradiction
+  | fork _ _ =>
+    rw [rescue] at e
+    split at e <;> exact False.elim (no _ _ _ e)
+
+theorem enter (ha : ht a ≤ k+4) :
+    ∃ t, W (k+4) (entryCost k (label (k+4) a)) a t ∧ RepAt k (label (k+4) a) t := by
+  have g := outW (lower _) (lower _) ha
+  cases e : label (k+4) a with
+  | F _ | U _ _ _ | D _ _ => all_goals rw [e] at g;exact g
+  | T i v j =>
+    have cost := p3 k
+    have := vlow k
+    rw [label] at e
+    cases a with
+    | tip _ => rw [big] at e;contradiction
+    | fork a b =>
+      rw [ht_node] at ha
+      rw [big,combine] at e
+      split at e
+      · rename_i l
+        cases a with
+        | tip _ => rw [nearL] at e; contradiction
+        | fork u w =>
+          obtain ⟨c,p,hc⟩ := lower _ (by omega) l
+          rw [nearL,same p] at e
+          have q := rightW p (c:=u ◇ w) (by omega)
+          rw [ht_node] at ha
+          exact ⟨_,q.pad (by rw [entryCost];omega),
+            trappedRep (by omega) (by omega) (by omega) e⟩
+      split at e
+      · rename_i l
+        cases b with
+        | tip _ => rw [nearR] at e;contradiction
+        | fork u w =>
+          obtain ⟨c,p,hc⟩ := lower _ (by omega) l
+          rw [nearR,same p] at e
+          have q := leftW p (c:=u ◇ w) (by omega)
+          rw [ht_node] at ha
+          have r := q.thenP (turnW (h:=k+2) (a:=c) (b:=u) (c:=w)
+            (by omega) (by omega) (by omega)).sym
+          exact ⟨_,r.pad (by rw [entryCost];omega),
+            trappedRep (by omega) (by omega) (by omega) e⟩
+      contradiction
+
+theorem coreMass (p : Core k n a) : sz a = n ∧ n ≤ 9*2^k := by
+  cases p with
+  | small h u => have := Nat.two_pow_pos k;exact ⟨rfl,by omega⟩
+  | grid s ok =>
+    have hx := (outSpec s.xp s.xu).1
+    have hy := (midSpec s.yp s.yu).1
+    have hz := (outSpec s.zp s.zu).1
+    have a := s.xu;have b := s.yu;have c := s.zu
+    unfold Move at ok
+    exact ⟨by simp only [triple,sz_node,hx,hy,hz],by omega⟩
+
+def allowance (h n : Nat) := min (294*n) (232*(2^h-n))
+
+theorem cheaper {i j : Nat} (p : W h i a b) (q : W h j a b) : W h (min i j) a b := by
+  rcases Nat.le_total i j with u|u
+  · rw [Nat.min_eq_left u];exact p
+  · rw [Nat.min_eq_right u];exact q
+
+def Charged (h : Nat) : Prop := ∀ {a b : B}, R h a b → W h (allowance h (sz a)) a b
+
+/-- For heavy endpoints, compare representatives. The middle of a trapped
+triple inherits its own deficit. At a dead root the child deficits add. -/
+theorem repCharge {v w : Tag} (cf : Charged (k+3)) (cg : Charged (k+2))
+    (p : RepAt k v a) (r : RepAt k w b) (e : v=w)
+    (big : 2^(k+4) ≤ 3*sz a) (high : v = F (sz a) → 2^(k+3) < sz a) :
+    ∃ i, W (k+4) i a b ∧ entryCost k v + (i + entryCost k w) ≤ allowance (k+4) (sz a) := by
+  rw [cap4] at big
+  rw [cap3] at high
+  cases p <;> cases r <;> simp only [Tag.F.injEq,Tag.D.injEq,Tag.T.injEq,Tag.U.injEq,reduceCtorEq] at e
+  · have m := coreMass ‹Core k _ a›
+    have t := high (congrArg F m.1.symm)
+    refine ⟨_,coreW ‹Core k _ a› ‹Core k _ b› e,?_⟩
+    simp only [entryCost,fee,allowance,cap4,V];omega
+  · rename_i x y z s l m n d
+    obtain ⟨rfl,rfl,rfl⟩ := e
+    obtain ⟨ex,hx⟩ := outSpec s.xp s.xu
+    obtain ⟨ey,hy⟩ := midSpec s.yp s.yu
+    obtain ⟨ez,hz⟩ := outSpec s.zp s.zu
+    have a := s.xu;have b := s.yu;have c := s.zu
+    refine ⟨0,stay (by simp only [triple,ht_node];omega),?_⟩
+    simp only [triple,sz_node,ex,ey,ez] at big
+    simp only [entryCost,fee,allowance,cap4,V,triple,sz_node,ex,ey,ez];omega
+  · rename_i ha hb hc _ _ _ ha' hb' hc'
+    have u := cheaper (diameter _ hb hb' e.2.1) (cg ((sound _).2 hb hb' e.2.1))
+    refine ⟨_,freeW ha hb hc ha' hc' e.1 u e.2.2,?_⟩
+    have x := bound ha;have y := bound hb;have z := bound hc
+    rw [cap2] at x y z
+    simp only [sz_node] at big
+    simp only [entryCost,allowance,cap4,cap2,P,V,sz_node];omega
+  · rename_i ha hb _ _ ha' hb'
+    have g := cf ((sound _).2 ha ha' e.1)
+    have f := cf ((sound _).2 hb hb' e.2)
+    have := bound ha;have := bound hb
+    refine ⟨_,both g f,?_⟩
+    simp only [entryCost,fee,allowance,sz_node,Nat.pow_succ 2 (k+3)];omega
+
+/-- Light endpoints can be shortened independently before applying the
+one-level bridge. Separate walks for each bound suffice. -/
+theorem lightCharge (ha : ht a ≤ h+1) (hb : ht b ≤ h+1)
+    (e : sz a = sz b) (l : Light (h+1) a) (m : Light (h+1) b) :
+    W (h+1) (allowance (h+1) (sz a)) a b := by
+  apply cheaper
+  · obtain ⟨x,p,c⟩ := trim ha l
+    obtain ⟨y,q,d⟩ := trim hb m
+    have ex := same p;have ey := same q
+    have f := linearBridge (h:=h) (a:=x) (b:=y) (by omega) (by omega) (by omega)
+    exact (p.thenP (f.thenP q.sym)).pad (by omega)
+  · have := l.cap
+    apply (diameter _ ha hb ((sound _).1 (light_join l m e))).pad
+    unfold P;rw [Nat.pow_succ];omega
+
+theorem charged (h : Nat) : Charged h := by
+  induction h using Nat.strongRecOn with
   | ind h ih =>
-    have ha := st r
-    have hb := en r
-    have e := r_size r
-    have lab := (sound h).1 r
-    have cap := bound ha
+    intro a b r
+    have ha := st r;have hb := en r
+    have e := r_size r;have lab := (sound _).1 r
+    have cap := bound ha;have := pos a
     by_cases full : sz a = 2^h
     · have eq := unique_full ha hb full (e.symm.trans full)
-      rw [←eq]; exact stay ha
-    by_cases low : 4*sz a ≤ 3*2^h
-    · apply (diameter h ha hb lab).pad
-      unfold P;omega
+      rw [←eq];exact stay ha
     by_cases small : h ≤ 3
-    · apply (shortCaps ha hb lab small).pad
-      omega
+    · exact (shortCaps ha hb lab small).pad (by unfold allowance;omega)
     obtain ⟨k,rfl⟩ : ∃ k, h=k+4 := ⟨h-4,by omega⟩
-    have q := Nat.two_pow_pos k
-    have t : 1 < sz a := by rw [cap4] at low; omega
-    obtain ⟨l,m,rfl⟩ := forked a t
-    obtain ⟨u,v,rfl⟩ := forked b (by omega)
-    rw [frozen ha (by omega),frozen hb (by omega)] at lab
-    obtain ⟨g,f⟩ := Tag.D.inj lab
-    rw [ht_node] at ha hb
-    have hl : ht l ≤ k+3 := by omega
-    have hm : ht m ≤ k+3 := by omega
-    have p := ih (k+3) (by omega) ((sound _).2 hl (by omega) g)
-    have w := ih (k+3) (by omega) ((sound _).2 hm (by omega) f)
-    have := bound hl
-    have := bound hm
-    apply (both p w).pad
-    rw [sz_node,Nat.pow_succ 2 (k+3)]
-    omega
+    by_cases l : Light (k+4) a
+    · exact lightCharge ha hb e l ((light_iff r).mp l)
+    have big := Nat.le_of_not_lt (fun g => l (isLight ha g))
+    have high : label (k+4) a = F (sz a) → 2^(k+3) < sz a := by
+      intro w
+      exact Nat.lt_of_not_ge (fun s => l ((light_test ha).mpr ⟨s,w⟩))
+    obtain ⟨u,p,f⟩ := enter ha
+    obtain ⟨v,q,g⟩ := enter hb
+    rw [same p] at big high
+    obtain ⟨_,w,c⟩ := repCharge (ih (k+3) (by omega)) (ih (k+2) (by omega)) f g lab big high
+    exact (p.thenP (w.thenP q.sym)).pad (by rw [same p];exact c)
 
-def budget (n : Nat) := 60000*n
+theorem linear (r : R h a b) : W h (294*sz a) a b :=
+  (charged _ r).pad (Nat.min_le_left _ _)
+
+theorem vacancies (r : R h a b) : W h (232*(2^h-sz a)) a b :=
+  (charged _ r).pad (Nat.min_le_right _ _)
+
+def budget (n : Nat) := 294*n
 
 theorem peak_walk (e : sz a=sz b) :
     let H := Algo.peak a b
@@ -3731,12 +3933,12 @@ theorem bounded_iff : Algo.linked h a b = true ↔ W h (budget (sz a)) a b := by
   exact ⟨linear,fun p => p.erase⟩
 
 theorem both_bounds (r : R h a b) :
-    W h (min (60000*sz a) (40000*(2^h-sz a))) a b := by
-  rcases Nat.le_total (60000*sz a) (40000*(2^h-sz a)) with p|p
+    W h (min (294*sz a) (232*(2^h-sz a))) a b := by
+  rcases Nat.le_total (294*sz a) (232*(2^h-sz a)) with p|p
   · rw [Nat.min_eq_left p];exact linear r
   · rw [Nat.min_eq_right p];exact vacancies r
 
-theorem eventually_sq (r : R h a b) (lo : 60000 ≤ sz a) :
+theorem eventually_sq (r : R h a b) (lo : 294 ≤ sz a) :
     W h ((sz a)^2) a b := by
   apply (linear r).pad
   rw [Nat.pow_two]
@@ -4317,7 +4519,7 @@ theorem least_budget {A : Nat → Prop} (k : Nat) (p : A k) :
     exact ⟨k,p,fun i f => Nat.le_of_not_lt (fun q => u ⟨i,q,f⟩)⟩
 
 theorem minpeak_bounds {a b : B} {h : Nat} (r : R h a b) :
-    W (Algo.peak a b) (min (60000*sz a) (40000*(2^h-sz a))) a b := by
+    W (Algo.peak a b) (min (294*sz a) (232*(2^h-sz a))) a b := by
   have w := Algo.peak_correct (r_size r)
   have t := Nat.pow_le_pow_right (n:=2) (by decide) (w.2 h r)
   apply (both_bounds w.1).pad
@@ -4327,9 +4529,9 @@ theorem minpeak_bounds {a b : B} {h : Nat} (r : R h a b) :
 Subtraction of naturals is truncated. -/
 theorem sharp_order {h n : Nat} (lo : 0 < n) (hi : n ≤ 2^h) :
     ∃ D, Worst h n D ∧
-      min (n/3) (2^h-n) ≤ D ∧ D ≤ min (60000*n) (40000*(2^h-n)) ∧
-      min (n-2) (2^h-n) ≤ 3*D ∧ D ≤ 180000*min (n-2) (2^h-n) := by
-  have cover : Covers h n (min (60000*n) (40000*(2^h-n))) := by
+      min (n/3) (2^h-n) ≤ D ∧ D ≤ min (294*n) (232*(2^h-n)) ∧
+      min (n-2) (2^h-n) ≤ 3*D ∧ D ≤ 882*min (n-2) (2^h-n) := by
+  have cover : Covers h n (min (294*n) (232*(2^h-n))) := by
     intro a b e r
     rw [←e]
     exact both_bounds r
@@ -4401,7 +4603,18 @@ namespace Paren
 #print axioms Tight.halve
 #print axioms Tight.shortenLayer
 #print axioms Tight.linearBridge
-#print axioms Tight.rounds
+#print axioms Tight.adapt
+#print axioms Tight.mergePair
+#print axioms Tight.preparePair
+#print axioms Tight.saturate
+#print axioms Tight.shrinkGrid
+#print axioms Tight.fillGrid
+#print axioms Tight.joinFilled
+#print axioms Tight.lowerCore
+#print axioms Tight.trimReady
+#print axioms Tight.enter
+#print axioms Tight.repCharge
+#print axioms Tight.charged
 #print axioms Tight.grid
 #print axioms Tight.outW
 #print axioms Tight.lower

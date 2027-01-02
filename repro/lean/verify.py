@@ -31,6 +31,12 @@ proofs = {
     'ProtectedPolygon': 'Fixed RealizeCells',
     'SharpProtected': 'ProtectedPolygon',
     'ExitCaps': 'Bridge',
+    'Guard': 'Fixed',
+    'Channels': 'General',
+    'FanFilter': 'Std',
+    'FanBand': 'FanFilter',
+    'FanOrder': 'Std',
+    'Monitor': 'Std',
 }
 
 def main():
@@ -68,7 +74,8 @@ def main():
             out=lean('-j3','-DwarningAsError=true','-o',name+'.olean',f)
             if not (wd/(name+'.olean')).is_file():raise SystemExit('Missing module')
             for k in deps:
-                entry=re.search(r"'Paren\."+re.escape(k)+r"' (?:depends on axioms: \[([^\]]*)\]|does not depend on any axioms)",out)
+                prefix = name+'.' if name in ('FanFilter','FanBand','FanOrder','Monitor') else ('' if name=='Channels' else 'Paren.')
+                entry=re.search(r"'"+re.escape(prefix+k)+r"' (?:depends on axioms: \[([^\]]*)\]|does not depend on any axioms)",out)
                 if not entry:raise SystemExit('Missing '+k)
                 found=set((entry.group(1) or '').replace(' ','').split(','))-{''}
                 if not found <= {'propext','Classical.choice','Quot.sound'}:raise SystemExit('Unexpected dependency '+k)

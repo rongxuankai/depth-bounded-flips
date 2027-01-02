@@ -56,7 +56,7 @@ theorem size_interval (p : Legal i j u) : sz (tree u) = j-i := by
 /-- The uniform bound holds at both the outer cap and the least feasible cap. -/
 theorem flip_bounds (p : Legal i j u) (q : Legal i j v) (r : Run i j h u v) :
     let s := j-i
-    let K := min (60000*s) (40000*(2^h-s))
+    let K := min (294*s) (232*(2^h-s))
     FlipWalk i j h K u v ∧ FlipWalk i j (Algo.peak (tree u) (tree v)) K u v := by
   have t := (flip_iff p q).mp r
   have f := both_bounds t
@@ -97,8 +97,8 @@ theorem flip_peak_worst_iff : FlipPeakWorst h n k ↔ PeakWorst h n k := by
 
 theorem flip_sharp_order (lo : 0 < n) (hi : n ≤ 2^h) :
     ∃ D, FlipWorst h n D ∧
-      min (n/3) (2^h-n) ≤ D ∧ D ≤ min (60000*n) (40000*(2^h-n)) ∧
-      min (n-2) (2^h-n) ≤ 3*D ∧ D ≤ 180000*min (n-2) (2^h-n) := by
+      min (n/3) (2^h-n) ≤ D ∧ D ≤ min (294*n) (232*(2^h-n)) ∧
+      min (n-2) (2^h-n) ≤ 3*D ∧ D ≤ 882*min (n-2) (2^h-n) := by
   simpa only [flip_worst_iff] using sharp_order lo hi
 
 theorem flip_peak_max (h n : Nat) :

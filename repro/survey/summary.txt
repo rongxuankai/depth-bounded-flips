@@ -1,0 +1,24 @@
+sampled 4096
+hull 48
+interior 4048
+nonconvex_or_flat 1922
+eligible 2126
+same 575
+changed 1551
+changed_with_lock 1014
+degree eligible changed
+3 43 0
+4 401 162
+5 767 539
+6 577 520
+7 260 253
+8 61 60
+9 14 14
+10 3 3
+changed_test_rmse_start 38.921758270
+changed_test_rmse_target 30.504977236
+changed_test_nodes 48515
+method entries flips one_flip cap_failures exit_failures max_exit_extra train_overshoot test_overshoot angle_drop test_worst_rmse
+shortest 8870 17266 3886 1 32 2 815 828 16 39.660850756
+capped 8870 17273 3886 0 0 1 823 836 16 39.661959871
+planned 8870 17305 3886 0 0 1 801 814 21 39.682851638

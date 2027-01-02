@@ -106,22 +106,22 @@ theorem glue (ca : clean w (word p)) (cb : clean w (word q))
 theorem close (t : Tree (Chunk α)) {x y : α} (e : last t = .single x)
     (dx : w x = 0) (dy : w y = 0) :
     ∃ u : Tree (Chunk α), word u = front t ++ [.pair x y] ∧
-      last u = .pair x y ∧ cost (wt w) u ≤ cost (wt w) t ∧
+      last u = .pair x y ∧ ls u = ls t ∧ cost (wt w) u ≤ cost (wt w) t ∧
       Walk w (cost (wt w) t + 2) (rs t) (unpack t ◇ .tip y) (unpack u) := by
   induction t with
   | tip z =>
     change z = .single x at e
     subst z
-    exact ⟨.tip (.pair x y),rfl,rfl,by simp [cost,wt,dx,dy],
+    exact ⟨.tip (.pair x y),rfl,rfl,rfl,by simp [cost,wt,dx,dy],
       .refl (by simp [unpack,cost,wt,dx,dy])⟩
   | fork l r _ ih =>
-    obtain ⟨u,eu,lu,cu,p⟩ := ih e
+    obtain ⟨u,eu,lu,_,cu,p⟩ := ih e
     have dl := unpack_cost (w:=w) l
     have dr := unpack_cost (w:=w) r
     let H := max (cost (wt w) l) (cost (wt w) r)
     have turn := Length.rot (w:=w) (h:=H+1) (a:=unpack l) (b:=unpack r) (c:=.tip y)
       (by dsimp [H];omega) (by dsimp [H];omega) (by rw [cost,dy];omega)
-    refine ⟨l ◇ u,by rw [word,front,eu,List.append_assoc],lu,by rw [cost,cost];omega,?_⟩
+    refine ⟨l ◇ u,by rw [word,front,eu,List.append_assoc],lu,rfl,by rw [cost,cost];omega,?_⟩
     rw [cost,rs,unpack,unpack]
     exact (turn.thenP ((p.up (k:=H+2) (by dsimp [H];omega)).liftR (c:=unpack l) (by dsimp [H];omega))).pad
       (by omega)

@@ -268,40 +268,54 @@ def first(t):
     return t
 
 def pack(s,q):
-    """Make a movable pair whose sum is at most 4q fit one level higher."""
-    x,y,z=split(s);i=first(s);right=s[1]
+    """Merge the left pair without changing the opposite block."""
+    x,y,_=split(s);i=first(s);right=s[1]
     assert x+y<=4*q and y<=2*q
     if x<=2*q:
-        r=s[0]
-        part=[r]
+        a,b=s[0]
+        if height(a)<=q.bit_length():return [s]
+        return free(s,((balanced(x,i),b),right))
+    M=balanced(2*q,i)
+    rem=balanced(x+y-2*q,i+2*q)
+    cut=expose(rem,x-2*q)
+    a,b=cut[-1]
+    part=[((M,a),b)]+[(M,t) for t in cut[::-1]]
+    path=concat(free(s,(part[0],right)),pair(part,[right]))
+    assert len(path)-1<=9*(4*q)-2
+    return path
+
+def shuttle(A,B,C,E):
+    """Three rotations inside the active child."""
+    return [((A,(B,C)),E),(A,((B,C),E)),(A,(B,(C,E))),((A,B),(C,E))]
+
+def saturate(s,q):
+    """Fill X to 4q leaves, leaving a short middle and keeping Z fixed."""
+    x,y,_=split(s);i=first(s);Z=s[1]
+    assert x<=4*q and y<=2*q and x+y>4*q and (x<=3*q or y<=q)
+    A=balanced(2*q,i)
+    if y<=q:
+        D=balanced(x-2*q,i+2*q)
+        E=balanced(y,i+x)
+        ready=free(s,(((A,D),E),Z))
     else:
-        M=balanced(2*q,i)
-        rem=balanced(x+y-2*q,i+2*q)
-        cut=expose(rem,x-2*q)
-        a,b=cut[-1]
-        part=[((M,a),b)]+[(M,t) for t in cut[::-1]]
-        r=part[-1]
-    t=balanced(x+y,i)
-    return concat(free(s,(part[0],right)),pair(concat(part,bridge(r,t)),[right]))
-
-def ferry(i,u,v,w,z,q):
-    assert 2*q<u<=3*q and 1<=v<=q and 1<=w<=q
-    A=balanced(2*q,i);B=balanced(u-2*q,i+2*q)
-    C=balanced(v,i+u);E=balanced(w,i+u+v);Z=balanced(z,i+u+v+w)
-    path=[(t,Z) for t in [((A,(B,C)),E),(A,((B,C),E)),(A,(B,(C,E))),((A,B),(C,E))]]
-    return concat(free(canon(i,u+v,w,z),path[0]),path,free(path[-1],canon(i,u,v+w,z)))
-
-def to_pair_center(s,q):
-    x,y,z=split(s);i=first(s)
-    if x+y<=4*q:return pack(s,q)
-    if y==q:return [s]
-    if y>q:return ferry(i,x,y-q,q,z,q)[::-1]
-    return concat(ferry(i,x-q,q,y,z,q),ferry(i,x-q,y,q,z,q)[::-1])
-
-def move_left(s,t,q):
-    if s==t:return [s]
-    assert s[1]==t[1] and order(s)==order(t)
-    return concat(to_pair_center(s,q),to_pair_center(t,q)[::-1])
+        U=balanced(x-2*q,i+2*q)
+        W=balanced(y-q,i+x)
+        E=balanced(q,i+x+y-q)
+        D=(U,W)
+        back=pair(shuttle(A,U,W,E)[::-1],[Z])
+        ready=concat(free(s,back[0]),back)
+    # Raise the outside block so D can be changed at depth two.
+    B=balanced(q,i+2*q)
+    C=balanced(size(D)-q,i+3*q)
+    change=pair(pair([A],bridge(D,(B,C))),[(E,Z)])
+    F=balanced(q,i+3*q)
+    G=balanced(x+y-4*q,i+4*q)
+    exchange=concat(shuttle(A,B,C,E),
+                    pair([(A,B)],bridge((C,E),(F,G))),
+                    shuttle(A,B,F,G)[::-1])
+    path=ready+change+pair(exchange,[Z])
+    assert len(ready)-1<=10*(4*q) and len(path)-1<=18*(4*q)
+    return path
 
 def mirror(t):
     top=first(t)*2+size(t)-1
@@ -310,46 +324,48 @@ def mirror(t):
         return go(u[1]),go(u[0])
     return go(t)
 
-def mirror_fit(s):
-    t=mirror(s);a,(b,c)=t
-    r=((a,b),c)
-    return concat([t,r],free(r,canon(first(s),*split(r))))
-def move_right(s,t,q):
-    if s==t:return [s]
-    a,b=mirror_fit(s),mirror_fit(t)
-    return [mirror(u) for u in concat(a,move_left(a[-1],b[-1],q),b[::-1])]
+def turn_right(s):
+    (a,b),c=s
+    return a,(b,c)
 
-def narrow(s,q):
-    x,y,z=split(s);i=first(s)
-    if y<=q:return [s]
-    if x<=3*q:return move_left(s,canon(i,x+y-q,q,z),q)
-    assert z<=3*q
-    return move_right(s,canon(i,x,q,z+y-q),q)
+def turn_left(s):
+    a,(b,c)=s
+    return (a,b),c
 
-def increasing(s,t,q):
-    x,y,z=split(s);l,m,r=split(t);i=first(s)
-    assert x<=l and max(y,m)<=q
-    if l<x+y:
-        temp=canon(i,l,x+y-l,z)
-        return concat(move_left(s,temp,q),move_right(temp,t,q))
-    x=x+y-1
-    seq=move_left(s,canon(i,x,1,z),q)
-    rounds=0
-    while x<l:
-        u=min(l-x,(q+1)//2)
-        b=canon(i,x,1+u,z-u)
-        c=canon(i,x+u,1,z-u)
-        seq=concat(seq,move_right(seq[-1],b,q),move_left(b,c,q))
-        x+=u;z-=u;rounds+=1
-    assert rounds<=8
-    return concat(seq,move_right(seq[-1],t,q))
+def fill_left(s,q):
+    """Merge if possible. Otherwise fill the left side and switch sides."""
+    x,y,z=split(s)
+    if x+y<=4*q:return pack(s,q)
+    path=saturate(s,q)
+    other=mirror(turn_right(path[-1]))
+    finish=pack if x+y+z<=8*q else saturate
+    path.extend(mirror(t) for t in finish(other,q))
+    if x+y+z>8*q:path.append(turn_left(path[-1]))
+    return path
+
+def fill(s,q):
+    """Lower the tree or fill both outside blocks, starting on a movable side."""
+    x,y,z=split(s)
+    if x<=3*q or y<=q:
+        path=fill_left(s,q)
+    else:
+        assert z<=3*q
+        path=[s]+[mirror(t) for t in fill_left(mirror(turn_right(s)),q)]
+        if x+y+z>8*q:path.append(turn_left(path[-1]))
+    if x+y+z<=8*q:
+        assert height(path[-1])<=q.bit_length()+2 and len(path)-1<=27*(4*q)
+    else:
+        assert split(path[-1])==(4*q,x+y+z-8*q,4*q) and len(path)-1<=37*(4*q)
+    return path
 
 def grid(s,t,q):
     if s==t:return [s]
-    path=narrow(s,q);end=narrow(t,q)
-    a,b=path[-1],end[-1]
-    core=(increasing(a,b,q) if split(a)[0]<=split(b)[0] else increasing(b,a,q)[::-1])
-    return concat(path,core,end[::-1])
+    p,r=fill(s,q),fill(t,q)
+    # Above half capacity the two perfect outside blocks already agree.
+    meet=bridge if size(s)<=8*q else free
+    path=concat(p,meet(p[-1],r[-1]),r[::-1])
+    assert len(path)-1<=76*(4*q)
+    return path
 
 def small(s,t,h):
     assert h<=3
@@ -358,17 +374,19 @@ def small(s,t,h):
     return seq
 
 def trim(s,h):
-    """Lower a light tree by one level. Recurse separately in sparse roots."""
+    """Lower a light tree, charging a heavy child for the final merge."""
     if height(s)<h:return [s]
-    n=size(s);i=first(s)
-    if h<=3:return small(s,balanced(n,i),h)
-    if 6*n<1<<h:return pair(trim(s[0],h-1),trim(s[1],h-1))
-    assert classify(s,h).light and n>=3
-    q=1<<(h-4)
-    p=normal(s,h)
-    x=min(n-2,4*q-1)
-    goal=canon(i,x,1,n-x-1)
-    return concat(p,grid(p[-1],goal,q),pack(goal,q))
+    n=size(s)
+    if h<=3:return small(s,balanced(n,first(s)),h)
+    root=classify(s,h)
+    assert root.light and n>=3
+    if root.l.light and root.r.light:
+        path=pair(trim(s[0],h-1),trim(s[1],h-1))
+    else:
+        p=normal(s,h)
+        path=concat(p,fill(p[-1],1<<(h-4)))
+    assert len(path)-1<=min(143*n,48*(1<<h)) and height(path[-1])<h
+    return path
 
 def normal(s,h):
     if size(s)<=2:return [s]
@@ -404,10 +422,11 @@ def local(s,t,h):
     if s==t:return [s]
     if h<=3:return small(s,t,h)
     if max(height(s),height(t))<h:return bridge(s,t)
-    if 6*size(s)<1<<h:
+    root=classify(s,h)
+    if root.light:
         p=trim(s,h);r=trim(t,h)
         return concat(p,bridge(p[-1],r[-1]),r[::-1])
-    tag=key(s,h)[0]
+    tag=root.key[0]
     if tag=='D':return pair(local(s[0],t[0],h-1),local(s[1],t[1],h-1))
     p=normal(s,h);r=normal(t,h)
     a,b=p[-1],r[-1]
@@ -418,9 +437,11 @@ def local(s,t,h):
         meet=[a]
     return concat(p,meet,r[::-1])
 
-def budget(n):
+def budget(n,h=None):
+    """Uniform size bound, also using the vacancy bound when a cap is supplied."""
     assert n>=1
-    return 60000*n
+    if h is None or h>=n.bit_length()+2:return 294*n
+    return min(294*n,232*((1<<h)-n))
 
 def construct(s,t,h=None):
     """Return a route at the specified cap, or at the minimum peak if omitted.
@@ -433,7 +454,7 @@ def construct(s,t,h=None):
     if not reachable(s,t,h):return None
     h=min(h,n-1)
     out=local(s,t,h)
-    assert out[0]==s and out[-1]==t and len(out)-1<=budget(n)
+    assert out[0]==s and out[-1]==t and len(out)-1<=budget(n,h)
     assert max(map(height,out))<=h
     return out
 

@@ -1,0 +1,5 @@
+left_policy,left_mode,right_policy,right_mode,pairs,median_left_over_right,right_faster
+guarded,plain,common_joint,plain,200,1.3522,160
+guarded,direct,common_joint,direct,200,1.30227,168
+common_joint,plain,swap,shadow,200,1.32586,139
+common_joint,tree,common_joint,direct,200,3.47913,199
