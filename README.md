@@ -41,7 +41,8 @@ The top-level folders beneath `repro/` are siblings. Preserve their layout. The 
 | Sections 3.3 and 7 | [Flip paths](repro/paths/) | Path construction with a prescribed dissection or separate exit limits |
 | Section 4 | [Entry sides](repro/linear/ALL-BASES.md) | Linear-time reachability and minimum peaks for all possible fixed entries |
 | Sections 5 and 6 | [Distances](repro/solver/) | Exact small-instance distances, near-capacity reduction and path replay |
-| Section 7 | [Proof index](repro/lean/) | Lean statements, their dependencies and the scope of the formalization |
+| Section 7.3 | [Exact search measurements](repro/benchmark/) | Five near-capacity queries, raw timings and peak traced allocations for Table 4 |
+| Section 7.4 | [Proof index](repro/lean/) | Lean statements, their dependencies and the scope of the formalization |
 
 ```sh
 python3 repro/geometry/check_polygons.py
@@ -53,6 +54,14 @@ python3 repro/solver/test_exact.py
 ```
 
 The full entry run compares 11,139,030 entry choices from 1,125,205 unordered endpoint pairs, including equal endpoints. It covers polygons with 3–10 vertices. The common-diagonal counts use distinct connected pairs that share a diagonal. Exact distance search can take exponential time and space. The large fan experiment concerns the peak algorithm.
+
+## Reproduce Table 4
+
+Run this command from the repository root. The benchmark includes a second search using nested pairs and a shortest-path replay for each query. Only distance computation and reduction are timed. Check the state counts and exact distances against [the recorded run](repro/benchmark/benchmark.csv). Times and peak allocations vary by machine.
+
+```sh
+PYTHONHASHSEED=0 python3 -B repro/benchmark/benchmark.py > repeat-benchmark.csv
+```
 
 ## Verify the proofs
 

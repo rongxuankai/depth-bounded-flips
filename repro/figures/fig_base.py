@@ -81,8 +81,8 @@ def draw(dest):
     def text(x,y,s,clr=ink,ha='center',bold=False,sz=8):
         ax.text(x,y,s,ha=ha,va='center',color=clr,size=sz,
                 weight='bold' if bold else 'normal')
-    def line(x,y,u,v,c,w):
-        ax.plot([x,u],[y,v],color=c,lw=w,solid_capstyle='round')
+    def line(x,y,u,v,c,w,dashed=False):
+        ax.plot([x,u],[y,v],color=c,lw=w,solid_capstyle='round',linestyle=(0,(1.6,1.05)) if dashed else '-')
     def mesh(X,faces,tag):
         Y,R=66,38
         pts=[(X+R*cos(-pi/2-(2*i+1)*pi/N),
@@ -92,7 +92,10 @@ def draw(dest):
                                   facecolor='#eef5fa',edgecolor=ink,lw=.8))
         ax.add_patch(Polygon(pts,closed=True,fill=False,edgecolor=ink,lw=1.05))
         for i in sorted(optimal):
-            line(*pts[i],*pts[(i+1)%N],accent(i),2.9)
+            a, b = pts[i], pts[(i+1)%N]
+            if i in exceptional:
+                line(*a,*b,'white',1.6)
+            line(*a,*b,accent(i),2.9,i in exceptional)
         for i,(x,y) in enumerate(pts):
             text(X+1.17*(x-X),Y+1.17*(y-Y),str(i),sz=7.5)
         ax.text(X,10.3,tag,color=ink,ha='center',va='center',style='italic',size=9)
@@ -110,13 +113,15 @@ def draw(dest):
         text(200,y,label,ha='left',bold=y in (102.5,38.5),sz=7.8)
     for i,(s,t,lo,p) in enumerate(data):
         x=x0+pitch*(i+.5)
-        text(x,102.5,f'{i}–{(i+1)%N}',accent(i),bold=i in optimal,sz=7.7)
+        text(x,102.5,f'[{i},{i+1}]' if i+1<N else '[0,6]',accent(i),bold=i in optimal,sz=7.2)
         for y,num in zip((86,70.5,55),(s,t,lo)):
             text(x,y,str(num),warm if (i in exceptional and y==55) else ink)
         text(x,38.5,str(p),accent(i),bold=True,sz=8.3)
+        if i in exceptional:
+            line(x-4.5,32.9,x+4.5,32.9,warm,.85)
     line(199,12,212,12,cold,2.7)
     text(217,12,'Optimal, no increase',cold,ha='left',sz=7.6)
-    line(327,12,340,12,warm,2.7)
+    line(325,12,341,12,warm,2.7,True)
     text(345,12,'Optimal, one extra level',warm,ha='left',sz=7.6)
     dest.mkdir(exist_ok=True,parents=True)
     fig.savefig(dest/'fig4.pdf',metadata={'CreationDate':None,'ModDate':None})

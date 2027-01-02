@@ -71,8 +71,8 @@ def tri(ax,word,x,y,r,labels=False,depth=True,areas=None):
     if labels:
         for i,(u,v) in enumerate(pts):
             ax.text(x+1.16*(u-x),y+1.16*(v-y),str(i),color=ink,size=7.5,ha='center',va='center')
-def arrow(ax,x,y,u,v,alt=False):
-    ax.add_patch(FancyArrowPatch((x,y),(u,v),arrowstyle='-|>',lw=1,mutation_scale=9,color=warm if alt else cold,shrinkA=0,shrinkB=0))
+def arrow(ax,x,y,u,v,alt=False,reverse=False):
+    ax.add_patch(FancyArrowPatch((x,y),(u,v),arrowstyle='<|-|>' if reverse else '-|>',lw=1,mutation_scale=7.6 if reverse else 9,color=warm if alt else cold,shrinkA=0,shrinkB=0))
 def save(fig,k):
     fig.savefig(dest/('fig'+str(k)+'.pdf'),metadata={'CreationDate':None,'ModDate':None})
     plt.close(fig)
@@ -94,12 +94,12 @@ f,ax=canvas(13.9,4.28)
 for i,w in enumerate(p):
     x=.95+2.4*i
     tri(ax,w,x,3.1,.84,depth=False)
-    if i<5:arrow(ax,x+1.01,3.1,x+1.39,3.1)
+    if i<5:arrow(ax,x+.965,3.1,x+1.435,3.1,reverse=True)
 for x,w in zip((5.75,10.55),q[2:4]):
     tri(ax,w,x,1.02,.84,depth=False)
-arrow(ax,4.03,2.46,4.99,1.67,True)
-arrow(ax,6.77,1.02,9.51,1.02,True)
-arrow(ax,11.29,1.66,12.21,2.45,True)
+arrow(ax,4.03,2.46,4.99,1.67,True,reverse=True)
+arrow(ax,6.77,1.02,9.51,1.02,True,reverse=True)
+arrow(ax,11.29,1.66,12.21,2.45,True,reverse=True)
 ax.text(8.15,1.32,'Depth 4',size=8.4,color=warm,ha='center')
 ax.text(.95,1.85,'S',size=9,color=ink,ha='center',fontstyle='italic')
 ax.text(12.95,1.85,'T',size=9,color=ink,ha='center',fontstyle='italic')
